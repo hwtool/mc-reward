@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>魔力學堂額外獎勵</title>
-    <meta name="description" content="魔力學堂每月充值額外獎勵：規則、A／B／C／D 方案與自選道具價格查詢，選好道具填寫申請並直接送出。" />
+    <meta name="description" content="魔力學堂每月充值額外獎勵：規則、A／B／C／D 方案與自選道具價格查詢，選好道具填寫申請，產生文字複製貼到魔力學堂粉絲團。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
@@ -288,17 +288,28 @@
       .submit-btn:disabled { opacity: 0.55; cursor: default; }
       .fallback { text-align: center; color: var(--faint); font-size: 13px; margin: 14px 0 0; }
       .fallback a { color: var(--gold); }
-      .success { text-align: center; padding: 26px 10px 8px; }
-      .success .check {
-        width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%;
-        border: 2px solid var(--teal); color: var(--teal); display: grid; place-items: center;
+      .result {
+        margin-top: 18px; padding: 18px;
+        border: 1px solid var(--teal); border-radius: 12px;
+        background: rgba(15, 43, 34, 0.45);
       }
-      .success h3 { margin: 0 0 6px; font-size: 20px; }
-      .success p { color: var(--muted); margin: 0 auto 18px; max-width: 30em; font-size: 14.5px; }
-      .again-btn {
-        min-height: 46px; padding: 10px 26px; border-radius: 999px; cursor: pointer;
-        background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font-weight: 700;
+      .result h3 { margin: 0 0 6px; font-size: 19px; }
+      .result p { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
+      .result textarea {
+        width: 100%; min-height: 220px; padding: 14px;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+        color: var(--text); font-size: 15.5px; line-height: 1.75; resize: vertical; outline: none;
       }
+      .result textarea:focus { border-color: var(--teal); }
+      .copy-btn {
+        width: 100%; min-height: 54px; margin-top: 14px; padding: 13px 24px;
+        background: linear-gradient(180deg, #f3c96b, var(--gold) 55%, var(--gold-deep));
+        color: var(--gold-ink); font-weight: 900; font-size: 17px; letter-spacing: 0.04em;
+        border: none; border-radius: 999px; cursor: pointer;
+        box-shadow: 0 6px 22px rgba(233, 184, 79, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+      }
+      .copy-btn:active { transform: translateY(1px); }
+      .result .copy-status { color: #d9f7ea; font-weight: 700; text-align: center; margin: 12px 0 0; min-height: 1.5em; }
       .plan-pick {
         width: 100%; min-height: 44px; margin-top: 16px; border-radius: 999px; cursor: pointer;
         background: rgba(233, 184, 79, 0.12); border: 1px solid var(--gold-deep);
@@ -363,15 +374,16 @@
       <header class="hero">
         <div class="ornament" aria-hidden="true">◆ ◆ ◆</div>
         <h1>魔力學堂額外獎勵</h1>
-        <p class="hero-sub">每月充值達門檻即可獲得獎勵額度，兌換 <strong>A／B／C 方案</strong>或 <strong>D 自選道具</strong>。查好道具、加入清單，再於下方填寫申請即可。</p>
+        <p class="hero-sub">每月充值達門檻即可獲得獎勵額度，兌換 <strong>A／B／C 方案</strong>或 <strong>D 自選道具</strong>。查好道具、加入清單，填寫申請後產生文字，複製貼到魔力學堂粉絲團即可。</p>
         <a class="apply-btn" href="#apply">
           填寫申請
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <ol class="steps">
           <li><span class="n">1</span>查詢方案與道具價格</li>
-          <li><span class="n">2</span>點「加入」選自選道具</li>
-          <li><span class="n">3</span>填寫申請並送出</li>
+          <li><span class="n">2</span>填寫申請（自選先點「加入」）</li>
+          <li><span class="n">3</span>產生並複製申請文字</li>
+          <li><span class="n">4</span>貼到粉絲團訊息</li>
         </ol>
       </header>
 
@@ -400,7 +412,7 @@
         </div>
         <ul class="rules-notes">
           <li><b>D 自選額度減半：</b>當月充值未滿 50,000 時，D 自選額度減半（10,000）；當月充值達 50,000／100,000 時，扣住的額度將補回。</li>
-          <li><b>核對後派發：</b>送出申請後，將核對 UID 與充值紀錄，確認無誤後派發至角色。</li>
+          <li><b>核對後派發：</b>將申請文字貼到粉絲團後，我們將核對 UID 與充值紀錄，確認無誤後派發至角色。</li>
           <li><b>伺服器須一致：</b>申請的伺服器與角色，須與充值伺服器相同。</li>
         </ul>
       </section>
@@ -472,7 +484,7 @@
 
       <section id="apply" aria-labelledby="apply-h">
         <h2 id="apply-h">填寫申請</h2>
-        <p class="section-note">填好後按「送出申請」即可。送出後我們核對 UID 與充值紀錄，確認無誤後派發至角色。</p>
+        <p class="section-note">填好後按「產生申請文字」，複製產生的文字貼到魔力學堂粉絲團訊息。我們核對 UID 與充值紀錄，確認無誤後派發至角色。</p>
         <div class="apply-card">
           <form id="apply-form" novalidate>
             <div class="form-grid">
@@ -546,23 +558,21 @@
               <textarea id="f-note" placeholder="其他想補充的說明（選填）"></textarea>
             </div>
 
-            <button type="submit" class="submit-btn" id="submit-btn">送出申請</button>
-            <p class="err" id="err-submit" style="text-align:center">送出失敗，請檢查網路連線後再試一次。</p>
-          </form>
+            <button type="submit" class="submit-btn" id="submit-btn">產生申請文字</button>
 
-          <div class="success" id="success" hidden>
-            <div class="check" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <div class="result" id="result" hidden>
+              <h3>申請文字已產生</h3>
+              <p>請複製以下文字，貼到魔力學堂粉絲團訊息送出，我們核對 UID 與充值紀錄後派發。</p>
+              <textarea id="result-text" readonly aria-label="申請文字"></textarea>
+              <button type="button" class="copy-btn" id="copy-btn">複製申請文字</button>
+              <p class="copy-status" id="copy-status" aria-live="polite"></p>
             </div>
-            <h3>申請已送出</h3>
-            <p>請與魔力學堂粉絲團小編聯繫，告知已送出申請，我們核對後派發。</p>
-            <button type="button" class="again-btn" id="again-btn">再填一份申請</button>
-          </div>
+          </form>
         </div>
       </section>
 
       <footer class="footer">
-        <p>查好方案或自選道具後，於上方填寫申請送出即可。申請時請確認 UID、伺服器與角色名稱（包含特殊符號）填寫正確，且與充值伺服器相同。</p>
+        <p>查好方案或自選道具後，於上方填寫申請、產生文字，複製貼到魔力學堂粉絲團訊息即可。申請時請確認 UID、伺服器與角色名稱（包含特殊符號）填寫正確，且與充值伺服器相同。</p>
         <a class="apply-btn" href="#apply">
           填寫申請
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -720,6 +730,8 @@
         return cartItems().reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
       }
       function renderSelected() {
+        var resultBox = document.getElementById("result");
+        if (resultBox) resultBox.hidden = true;
         var items = cartItems();
         var total = cartTotal();
         selTotalEl.textContent = fmt(total);
@@ -749,12 +761,12 @@
         document.getElementById("plan-d-note").hidden = plan !== "D 自選";
         if (plan === "D 自選") {
           planHintEl.textContent = n
-            ? "送出時會一併送出以上清單（道具名稱 ×數量），總額度 " + fmt(cartTotal()) + "。"
+            ? "產生申請文字時會列出以上清單（道具名稱 ×數量），總額度 " + fmt(cartTotal()) + "。"
             : "你選了 D 自選，請先在上方道具清單點「加入」選擇道具。";
         } else if (plan && n) {
-          planHintEl.textContent = "你選的是 " + plan + "，已選道具清單不會一併送出；如要自選道具請改選 D 自選。";
+          planHintEl.textContent = "你選的是 " + plan + "，已選道具清單不會列入申請文字；如要自選道具請改選 D 自選。";
         } else {
-          planHintEl.textContent = "選 A／B／C 方案不用選道具；選 D 自選時，已選清單會一併送出。";
+          planHintEl.textContent = "選 A／B／C 方案不用選道具；選 D 自選時，已選清單會列入申請文字。";
         }
       }
       selListEl.addEventListener("click", function (ev) {
@@ -808,19 +820,18 @@
         }
       });
 
-      /* ---------- 直接送出到 Google 表單 ---------- */
-      var FORM_POST = "https://docs.google.com/forms/d/e/1FAIpQLScRB7gR0EQKskin8yPwzvQHuwYHRDs_CyD0I51aG5vRcOXJjw/formResponse";
-      var ENTRY = {
-        fb: "entry.2007975232",
-        uid: "entry.1752586590",
-        server: "entry.1747605052",
-        char: "entry.1665275030",
-        plan: "entry.1750987681",
-        items: "entry.1081139977",
-        note: "entry.393183949"
+      /* ---------- 產生申請文字（複製貼到粉絲團） ---------- */
+      var PLAN_CONTENT = {
+        "A 方案": "兢兢業業禮包 ×3、黑曜石精華禮包 ×20",
+        "B 方案": "狂歡夏日禮包 ×2、命魂經驗豪華禮包 ×6",
+        "C 方案": "百舸爭流禮包 ×5、符文精華 ×50、無限之塵(1000個) ×4"
       };
       var formEl = document.getElementById("apply-form");
-      var successEl = document.getElementById("success");
+      var resultEl = document.getElementById("result");
+      var resultTextEl = document.getElementById("result-text");
+      var copyStatusEl = document.getElementById("copy-status");
+      formEl.addEventListener("input", function () { resultEl.hidden = true; });
+      formEl.addEventListener("change", function () { resultEl.hidden = true; });
 
       function setErr(id, input, bad) {
         document.getElementById(id).className = bad ? "err show" : "err";
@@ -867,45 +878,38 @@
           return;
         }
 
-        var itemsText = planEl.value === "D 自選"
-          ? cartItems().map(function (it) { return it.name + " ×" + it.qty; }).join("\n")
-          : "";
-        var params = new URLSearchParams();
-        params.append(ENTRY.fb, fb.value.trim());
-        params.append(ENTRY.uid, uid.value.trim());
-        params.append(ENTRY.server, server.value);
-        params.append(ENTRY.char, charEl.value.trim());
-        params.append(ENTRY.plan, planEl.value);
-        if (itemsText) params.append(ENTRY.items, itemsText);
-        if (note.value.trim()) params.append(ENTRY.note, note.value.trim());
-        var submitBtn = document.getElementById("submit-btn");
-        var submitErr = document.getElementById("err-submit");
-        submitErr.className = "err";
-        submitBtn.disabled = true;
-        submitBtn.textContent = "送出中…";
-        fetch(FORM_POST, { method: "POST", mode: "no-cors", body: params })
-          .then(function () {
-            formEl.hidden = true;
-            successEl.hidden = false;
-            successEl.scrollIntoView({ behavior: "smooth", block: "center" });
-          })
-          .catch(function () {
-            submitErr.className = "err show";
-            submitErr.scrollIntoView({ behavior: "smooth", block: "center" });
-          })
-          .then(function () {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "送出申請";
+        var lines = [
+          "【額外獎勵申請】",
+          "FB名稱：" + fb.value.trim(),
+          "UID：" + uid.value.trim(),
+          "伺服器：" + server.value,
+          "角色名稱：" + charEl.value.trim(),
+          "申請方案：" + planEl.value
+        ];
+        if (planEl.value === "D 自選") {
+          lines.push("自選道具：");
+          cartItems().forEach(function (it) {
+            lines.push(it.name + " ×" + it.qty);
           });
+          lines.push("總額度：" + cartTotal());
+        } else if (PLAN_CONTENT[planEl.value]) {
+          lines.push("方案內容：" + PLAN_CONTENT[planEl.value]);
+        }
+        if (note.value.trim()) {
+          lines.push("備註：" + note.value.trim().replace(/\s*\r?\n\s*/g, " "));
+        }
+        resultTextEl.value = lines.join("\n");
+        copyStatusEl.textContent = "";
+        resultEl.hidden = false;
+        resultEl.scrollIntoView({ behavior: "smooth", block: "center" });
       });
-      document.getElementById("again-btn").addEventListener("click", function () {
-        cart = {};
-        formEl.reset();
-        renderSelected();
-        successEl.hidden = true;
-        formEl.hidden = false;
-        document.getElementById("f-fb").focus();
+      document.getElementById("copy-btn").addEventListener("click", function () {
+        copyText(resultTextEl.value, function () {
+          copyStatusEl.textContent = "已複製，請貼到魔力學堂粉絲團訊息";
+          showToast("已複製，請貼到魔力學堂粉絲團訊息");
+        });
       });
+      resultTextEl.addEventListener("click", function () { resultTextEl.select(); });
 
       qEl.addEventListener("input", render);
       clearEl.addEventListener("click", function () {
