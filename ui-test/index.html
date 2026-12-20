@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MC整合工作台・介面原型</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#101828; --bg2:#0b1220;
+    --surface:#1e2a47; --surface2:#16213a; --surface3:#24335a;
+    --text:#e9eefb; --dim:#8b98b8; --faint:#64739a;
+    --border:#33436b; --border-soft:#28365c;
+    --accent:#e8b34b; --accent-soft:#3d3220; --on-accent:#241a05;
+    --good:#3ecf9a; --good-soft:#14352a;
+    --bad:#ff8a7a; --bad-soft:#3d211d;
+    --warn:#ff9d45; --warn-soft:#3d2a14;
+    --radius:14px;
+    --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55;
+    padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media(min-width:760px){body{padding-bottom:48px}}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header.top{position:sticky;top:0;z-index:30;background:rgba(16,24,40,.94);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border-soft)}
+  .top-inner{max-width:1080px;margin:0 auto;padding:14px 16px 0}
+  .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  h1{font-size:20px;font-weight:700;letter-spacing:.02em}
+  .proto-badge{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border:1px solid #6b551f;border-radius:999px;padding:2px 10px}
+  .title-sub{color:var(--dim);font-size:13px;margin:2px 0 12px}
+  nav.tabs{display:none;gap:6px}
+  @media(min-width:760px){nav.tabs{display:flex}}
+  .tab{flex:0 0 auto;min-height:44px;padding:8px 22px;border:1px solid var(--border-soft);border-bottom:none;
+    border-radius:12px 12px 0 0;background:var(--surface2);color:var(--dim);font-weight:600;font-size:15px;
+    display:flex;align-items:center;gap:8px}
+  .tab .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .tab[aria-selected="true"]{background:var(--surface);color:var(--text);border-color:var(--border);
+    box-shadow:inset 0 3px 0 var(--accent)}
+  .tab[aria-selected="true"] .dot{background:var(--accent)}
+  .tab .count{font-size:12px;background:var(--surface3);color:var(--dim);border-radius:999px;padding:0 8px;line-height:20px}
+  .tab[aria-selected="true"] .count{background:var(--accent-soft);color:var(--accent)}
+
+  nav.bottom-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;
+    background:rgba(11,18,32,.97);border-top:1px solid var(--border);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  @media(min-width:760px){nav.bottom-tabs{display:none}}
+  .btab{flex:1;min-height:60px;background:none;border:none;color:var(--dim);font-size:13px;font-weight:600;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+  .btab svg{width:22px;height:22px}
+  .btab[aria-selected="true"]{color:var(--accent)}
+  .btab .count{position:absolute;top:6px;right:calc(50% - 26px);font-size:11px;background:var(--accent);
+    color:var(--on-accent);border-radius:999px;min-width:18px;line-height:18px;padding:0 5px;font-weight:700}
+
+  main{max-width:1080px;margin:0 auto;padding:16px}
+  section.page{display:none}
+  section.page.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){section.page.active{animation:none}}
+
+  .card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px}
+  .card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .hint{font-size:12.5px;color:var(--dim);font-weight:400}
+  .card .sub{color:var(--dim);font-size:13px;margin-top:2px}
+  .stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  label.f{display:block}
+  label.f>span{display:block;font-size:13px;color:var(--dim);font-weight:600;margin-bottom:5px}
+  input[type=text],input[type=number],input[type=datetime-local],select,textarea{
+    width:100%;min-height:44px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:9px 12px;font-size:15px}
+  textarea{min-height:96px;resize:vertical;line-height:1.6}
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:480px){.row2{grid-template-columns:1fr}}
+  .btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface3);color:var(--text);font-weight:600;font-size:14.5px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:transparent}
+  .btn.danger{background:transparent;border-color:#6e3530;color:var(--bad)}
+  .btn.small{min-height:38px;padding:6px 14px;font-size:13.5px}
+  .btn.block{width:100%}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;
+    padding:2px 10px;background:var(--surface3);color:var(--dim)}
+  .chip.good{background:var(--good-soft);color:var(--good)}
+  .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  .chip.bad{background:var(--bad-soft);color:var(--bad)}
+  .chip.accent{background:var(--accent-soft);color:var(--accent)}
+  .seg{display:flex;background:var(--surface2);border:1px solid var(--border-soft);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;min-height:40px;border:none;border-radius:9px;background:transparent;color:var(--dim);
+    font-weight:600;font-size:14.5px}
+  .seg button[aria-pressed="true"]{background:var(--surface3);color:var(--accent);
+    box-shadow:inset 0 0 0 1px var(--border)}
+  .switch{position:relative;width:56px;height:32px;flex:0 0 auto;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface2);transition:background .15s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:var(--dim);transition:left .15s,background .15s}
+  .switch[aria-checked="true"]{background:var(--good-soft);border-color:var(--good)}
+  .switch[aria-checked="true"]::after{left:27px;background:var(--good)}
+  .switch.warn-on[aria-checked="true"]{background:var(--warn-soft);border-color:var(--warn)}
+  .switch.warn-on[aria-checked="true"]::after{background:var(--warn)}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .switch-row .lbl{font-weight:600}
+  .switch-row .desc{color:var(--dim);font-size:13px}
+  .stepper{display:inline-flex;align-items:center;gap:4px}
+  .stepper button{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface3);font-size:17px;line-height:1}
+  .stepper input{width:58px;min-height:38px;text-align:center;padding:4px}
+  .mono{font-family:var(--mono)}
+  .dim{color:var(--dim)} .small{font-size:13px}
+  .empty{color:var(--faint);text-align:center;padding:22px 10px;font-size:14px}
+
+  .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:14px}
+  .light{background:var(--surface2);border:1px solid var(--border-soft);border-radius:12px;padding:12px 10px;text-align:center}
+  .light .bulb{width:14px;height:14px;border-radius:50%;margin:0 auto 7px;background:var(--good);
+    box-shadow:0 0 10px rgba(62,207,154,.55)}
+  .light.unknown .bulb{background:var(--accent);box-shadow:0 0 10px rgba(232,179,75,.5)}
+  .light.closed .bulb{background:#e5484d;box-shadow:0 0 10px rgba(229,72,77,.5)}
+  .light .name{font-weight:700;font-size:14px}
+  .light .state{color:var(--dim);font-size:12px}
+  .suggest{position:relative}
+  .suggest-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface3);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;display:none;
+    box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .suggest-list.open{display:block}
+  .suggest-list button{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;
+    gap:10px;padding:9px 14px;background:none;border:none;border-bottom:1px solid var(--border-soft);
+    text-align:left;font-size:14.5px}
+  .suggest-list button:last-child{border-bottom:none}
+  .suggest-list .id{color:var(--faint);font-family:var(--mono);font-size:12.5px}
+  .picked{display:flex;flex-direction:column;gap:8px}
+  .picked-item{display:flex;align-items:center;gap:10px;background:var(--surface2);
+    border:1px solid var(--border-soft);border-radius:12px;padding:9px 12px;flex-wrap:wrap}
+  .picked-item .nm{font-weight:600;flex:1;min-width:120px}
+  .picked-item .nm .id{display:block;color:var(--faint);font-size:12px;font-family:var(--mono);font-weight:400}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-soft);
+    background:transparent;color:var(--dim);font-size:16px;flex:0 0 auto}
+  .warn-box{background:var(--warn-soft);border:1px solid #6e4a1e;color:var(--warn);
+    border-radius:12px;padding:11px 14px;font-size:13.5px;font-weight:600;display:none}
+  .warn-box.show{display:block}
+  .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .plan-card{text-align:left;background:var(--surface2);border:1px solid var(--border-soft);
+    border-radius:12px;padding:13px;min-height:44px}
+  .plan-card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .plan-card .pn{font-weight:700;color:var(--accent);font-size:15px}
+  .plan-card .pd{color:var(--dim);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .record{border:1px solid var(--border-soft);background:var(--surface2);border-radius:12px;padding:13px 14px}
+  .record .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .record .who{font-weight:700}
+  .record .meta{color:var(--dim);font-size:12.5px;margin-left:auto}
+  .record .items{margin-top:6px;font-size:14px}
+  .record .note{color:var(--dim);font-size:13px;margin-top:3px}
+  .record .actions{display:flex;gap:9px;margin-top:11px;flex-wrap:wrap}
+  .record .actions .btn{flex:1;min-width:110px}
+  @media(min-width:900px){
+    .dispatch-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+  }
+
+  .acct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+  .acct{background:var(--surface2);border:1px solid var(--border-soft);border-radius:12px;padding:14px}
+  .acct.sel{border-color:var(--accent)}
+  .acct .fb{font-weight:700;font-size:15.5px}
+  .acct .uid{color:var(--faint);font-family:var(--mono);font-size:12.5px}
+  .acct .nums{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+  .acct .num .k{color:var(--dim);font-size:12px}
+  .acct .num .v{font-weight:700;font-size:16px}
+  .acct .num .v.left{color:var(--accent)}
+  .bar{height:7px;border-radius:99px;background:var(--surface3);margin-top:11px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .scheme-row{display:flex;align-items:center;gap:12px;background:var(--surface2);
+    border:1px solid var(--border-soft);border-radius:12px;padding:11px 14px;flex-wrap:wrap}
+  .scheme-row .letter{font-size:20px;font-weight:800;color:var(--accent);width:26px;text-align:center}
+  .scheme-row .info{flex:1;min-width:150px}
+  .scheme-row .info .t{font-weight:700}
+  .scheme-row .info .d{color:var(--dim);font-size:12.5px}
+  .total-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    border-top:1px dashed var(--border);padding-top:12px;flex-wrap:wrap}
+  .total-line .big{font-size:22px;font-weight:800;color:var(--accent)}
+  .price-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border-soft)}
+  .price-row:last-child{border-bottom:none}
+  .price-row .nm{flex:1;min-width:0}
+  .price-row .nm .id{display:block;color:var(--faint);font-size:12px;font-family:var(--mono)}
+  .price-row .pr{font-weight:700;color:var(--accent);white-space:nowrap}
+  .price-row.off .nm,.price-row.off .pr{color:var(--bad);opacity:.75}
+  .mini-switch{width:46px;height:27px}
+  .mini-switch::after{width:19px;height:19px}
+  .mini-switch[aria-checked="true"]::after{left:23px}
+  .parsed{background:var(--surface2);border:1px dashed var(--border);border-radius:12px;padding:13px 14px;display:none}
+  .parsed.show{display:block}
+  .parsed dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin-top:8px}
+  .parsed dt{color:var(--dim)} .parsed dd{font-weight:600}
+
+  .act-card{padding:0;overflow:hidden}
+  .act-head{width:100%;display:flex;align-items:center;gap:12px;padding:16px;background:none;border:none;text-align:left}
+  .act-head .no{width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:var(--accent-soft);
+    color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .act-head .t{flex:1;min-width:0}
+  .act-head .t .name{font-weight:700;font-size:15.5px}
+  .act-head .t .sum{color:var(--dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act-head .chev{color:var(--dim);transition:transform .18s;flex:0 0 auto}
+  .act-card.open .chev{transform:rotate(180deg)}
+  .act-body{display:none;border-top:1px solid var(--border-soft);padding:16px}
+  .act-card.open .act-body{display:block}
+  .srv-chips{display:flex;gap:8px;flex-wrap:wrap}
+  .srv-chip{min-height:40px;padding:7px 16px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--dim);font-weight:600;font-size:14px}
+  .srv-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .tier-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+  @media(max-width:480px){.tier-row{grid-template-columns:1fr 1fr}.tier-row .icon-btn{grid-column:2;justify-self:end}}
+
+  #toast{position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:60;background:var(--surface3);border:1px solid var(--border);
+    color:var(--text);border-radius:12px;padding:12px 18px;font-size:14.5px;font-weight:600;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:min(92vw,480px);text-align:center}
+  @media(min-width:760px){#toast{bottom:32px}}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal-back{position:fixed;inset:0;z-index:50;background:rgba(4,8,16,.72);display:none;
+    align-items:flex-end;justify-content:center}
+  .modal-back.show{display:flex}
+  @media(min-width:760px){.modal-back{align-items:center;padding:20px}}
+  .modal{background:var(--surface);border:1px solid var(--border);width:100%;max-width:560px;
+    border-radius:18px 18px 0 0;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    max-height:88vh;overflow:auto}
+  @media(min-width:760px){.modal{border-radius:18px;padding-bottom:20px}}
+  .modal h3{font-size:17px;margin-bottom:4px}
+  .modal .sum-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--border-soft);font-size:14.5px}
+  .modal .foot{display:flex;gap:10px;margin-top:16px}
+  .modal .foot .btn{flex:1}
+  footer{max-width:1080px;margin:6px auto 0;padding:0 16px;color:var(--faint);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="title-row">
+      <h1>MC整合工作台</h1>
+      <span class="proto-badge">介面原型・假資料</span>
+    </div>
+    <p class="title-sub">派發／額外獎勵／活動設置三台整合版型，只測介面順暢，按鈕不會真的送出。</p>
+    <nav class="tabs" role="tablist" aria-label="工作台分頁">
+      <button class="tab" role="tab" data-page="dispatch" aria-selected="true"><span class="dot"></span>派發<span class="count" data-pending-count>2</span></button>
+      <button class="tab" role="tab" data-page="reward" aria-selected="false"><span class="dot"></span>額外獎勵</button>
+      <button class="tab" role="tab" data-page="activity" aria-selected="false"><span class="dot"></span>活動設置</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= 派發 ================= -->
+<section class="page active" id="page-dispatch" aria-label="派發">
+  <div class="card">
+    <div class="switch-row">
+      <div>
+        <h2>週四開服開關</h2>
+        <p class="sub">開啟後週四 17:00 自動逐台開服，執行完自動關閉。（原型假開關）</p>
+      </div>
+      <button class="switch" id="openSwitch" role="switch" aria-checked="false" aria-label="週四開服開關"></button>
+    </div>
+    <div class="lights" id="lights"></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <button class="btn small" id="checkLights">查證狀態</button>
+      <span class="dim small" id="lightsTime">最後查證：假資料・今天 09:17</span>
+    </div>
+  </div>
+
+  <div class="dispatch-grid">
+    <div>
+      <div class="card">
+        <h2>新增派發申請</h2>
+        <div class="stack">
+          <div class="seg" role="group" aria-label="申請方式">
+            <button data-mode="custom" aria-pressed="true">自訂</button>
+            <button data-mode="plan" aria-pressed="false">方案</button>
+            <button data-mode="batch" aria-pressed="false">批量</button>
+          </div>
+
+          <div id="mode-custom" class="stack" style="margin-top:0">
+            <div class="row2">
+              <label class="f"><span>伺服器</span><select id="cServer"></select></label>
+              <label class="f"><span>角色名稱</span>
+                <input type="text" id="cChar" placeholder="例：測試角色甲" value="測試角色甲"></label>
+            </div>
+            <label class="f"><span>道具搜尋（假清單）</span>
+              <span class="suggest" style="display:block">
+                <input type="text" id="itemSearch" placeholder="輸入道具名稱，例：禮包" autocomplete="off">
+                <span class="suggest-list" id="suggestList"></span>
+              </span>
+            </label>
+            <div class="picked" id="pickedList"></div>
+            <div class="switch-row">
+              <div>
+                <div class="lbl" id="bindLabel">道具綁定</div>
+                <div class="desc">預設綁定；不綁定可交易，需特別確認</div>
+              </div>
+              <button class="switch" id="bindSwitch" role="switch" aria-checked="true" aria-label="道具綁定切換"></button>
+            </div>
+            <div class="warn-box" id="bindWarn">⚠ 目前為「不綁定」，道具可交易，送出前請再確認。</div>
+            <label class="f"><span>備註（選填）</span>
+              <input type="text" id="cNote" placeholder="例：補償、活動獎勵…"></label>
+            <button class="btn primary block" id="submitCustom">送出申請（原型）</button>
+          </div>
+
+          <div id="mode-plan" class="stack" style="margin-top:0;display:none">
+            <div class="plan-grid" id="planGrid"></div>
+            <div class="row2">
+              <label class="f"><span>伺服器</span><select id="pServer"></select></label>
+              <label class="f"><span>角色名稱</span>
+                <input type="text" id="pChar" placeholder="例：測試角色乙" value="測試角色乙"></label>
+            </div>
+            <div class="switch-row">
+              <div><div class="lbl">份數</div><div class="desc">每份內容依方案固定</div></div>
+              <span class="stepper">
+                <button data-step="planQty,-1" aria-label="減少份數">−</button>
+                <input type="number" id="planQty" value="1" min="1" aria-label="方案份數">
+                <button data-step="planQty,1" aria-label="增加份數">＋</button>
+              </span>
+            </div>
+            <button class="btn primary block" id="submitPlan">送出方案申請（原型）</button>
+          </div>
+
+          <div id="mode-batch" class="stack" style="margin-top:0;display:none">
+            <label class="f"><span>共用道具</span><select id="bItem"></select></label>
+            <div class="row2">
+              <label class="f"><span>每人數量</span>
+                <input type="number" id="bQty" value="1" min="1"></label>
+              <label class="f"><span>預設伺服器</span><select id="bServer"></select></label>
+            </div>
+            <label class="f"><span>角色清單（一行一位，可加伺服器）</span>
+              <textarea id="bList" placeholder="台灣1 測試角色甲">台灣1 測試角色甲
+台灣2 測試角色乙
+馬來1 測試角色丙</textarea></label>
+            <button class="btn block" id="parseBatch">解析清單</button>
+            <p class="dim small" id="batchInfo">尚未解析</p>
+            <button class="btn primary block" id="submitBatch">送出批量申請（原型）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>待確認清單 <span class="chip accent" id="pendingCount">2 筆</span>
+          <span class="hint">確認後通知派發</span></h2>
+        <div class="stack" id="pendingList"></div>
+      </div>
+      <div class="card">
+        <h2>派發紀錄 <span class="hint">假資料</span></h2>
+        <div class="stack" id="recordList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 額外獎勵 ================= -->
+<section class="page" id="page-reward" aria-label="額外獎勵">
+<div class="card">
+<h2>貼上申請解析 <span class="hint">玩家粉專訊息貼進來</span></h2>
+<div class="stack">
+<textarea id="pasteBox" placeholder="貼上文字…">
+FB名稱：測試玩家甲
+UID：900000001
+伺服器：S1
+角色：測試角色甲
+方案：A×1、D自選
+自選道具：酷爽夏日禮包×2
+總額度：26,000</textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn primary" id="parsePaste" style="flex:1;min-width:150px">解析帶入</button>
+<button class="btn ghost" id="clearPaste">清空</button>
+</div>
+<div class="parsed" id="parsedBox">
+<span class="chip warn">新客戶・請核對充值與 UID</span>
+<dl>
+<dt>FB 名稱</dt><dd>測試玩家甲</dd>
+<dt>UID</dt><dd class="mono">900000001</dd>
+<dt>伺服器／角色</dt><dd>台灣1・測試角色甲</dd>
+<dt>方案</dt><dd>A ×1、D 自選（自動補 D×1）</dd>
+<dt>自選道具</dt><dd>酷爽夏日禮包 ×2（6,000）</dd>
+</dl>
+<div style="display:flex;gap:10px;margin-top:13px;flex-wrap:wrap">
+<button class="btn small primary" id="parsedToForm" style="flex:1;min-width:140px">帶入下方兌換申請</button>
+<button class="btn small" id="parsedRecordOnly">單純紀錄不送出</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>客戶額度帳戶 <span class="hint">假資料・點卡片選取</span></h2>
+<div class="acct-grid" id="acctGrid"></div>
+</div>
+
+<div class="card" id="redeemCard">
+<h2>兌換申請</h2>
+<p class="sub" id="redeemWho">目前帳戶：測試玩家甲（UID 900000001）・剩餘額度 74,000</p>
+<div class="stack" id="schemeRows"></div>
+<div class="stack">
+<div class="total-line">
+<span class="dim" id="redeemSummary">尚未選擇方案</span>
+<span>合計扣額 <span class="big" id="redeemTotal">0</span></span>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn primary" id="submitRedeem" style="flex:1;min-width:170px">送出並派發（原型）</button>
+<button class="btn" id="recordRedeem">單純紀錄不送出</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>額度清單 <span class="hint">價格＝兌換所需額度・可兌換開關</span></h2>
+<div class="stack">
+<input type="text" id="priceSearch" placeholder="搜尋道具名稱，例：禮包" autocomplete="off">
+<div id="priceList"></div>
+</div>
+</div>
+</section>
+
+<!-- ================= 活動設置 ================= -->
+<section class="page" id="page-activity" aria-label="活動設置">
+<div class="card">
+<h2>本期活動設置</h2>
+<div class="stack">
+<div class="row2">
+<label class="f"><span>期別</span>
+<select id="periodSel">
+<option>2026-12-24（週四）</option>
+<option>2026-12-31（週四）</option>
+<option>2027-01-07（週四）</option>
+</select></label>
+<label class="f"><span>活動期間</span>
+<input type="text" id="periodRange" value="12/24 維護後 ～ 12/31 維護前"></label>
+</div>
+<div>
+<span class="small dim" style="font-weight:600">套用伺服器</span>
+<div class="srv-chips" id="actServers" style="margin-top:7px"></div>
+</div>
+</div>
+</div>
+
+<div id="actList"></div>
+
+<div class="card">
+<div class="switch-row" style="flex-wrap:wrap">
+<div>
+<h2>整期確認</h2>
+<p class="sub" id="actSummary">6 項活動・已啟用 4 項・已填 4 項</p>
+</div>
+<button class="btn primary" id="confirmPeriod" style="min-width:170px">檢查並確認整期（原型）</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>介面原型・全部為假資料，不連後端、不會真的送出。正式整合時再接三台功能與資料。</footer>
+
+<nav class="bottom-tabs" role="tablist" aria-label="工作台分頁">
+<button class="btab" role="tab" data-page="dispatch" aria-selected="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+派發<span class="count" data-pending-count>2</span></button>
+<button class="btab" role="tab" data-page="reward" aria-selected="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg>
+額外獎勵</button>
+<button class="btab" role="tab" data-page="activity" aria-selected="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
+活動設置</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-back" id="modalBack">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<h3 id="modalTitle">整期確認</h3>
+<p class="dim small" id="modalSub"></p>
+<div id="modalBody" style="margin-top:10px"></div>
+<div class="foot">
+<button class="btn" id="modalCancel">返回修改</button>
+<button class="btn primary" id="modalOk">確認套用（原型）</button>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var fmt=function(n){return n.toLocaleString("en-US")};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+
+/* ---------- tabs（記住目前頁：hash） ---------- */
+var PAGES=["dispatch","reward","activity"];
+function showPage(p){
+  if(PAGES.indexOf(p)<0)p="dispatch";
+  PAGES.forEach(function(k){
+    $("#page-"+k).classList.toggle("active",k===p);
+  });
+  $$("[data-page]").forEach(function(b){
+    b.setAttribute("aria-selected",b.dataset.page===p?"true":"false");
+  });
+  if(location.hash!=="#"+p)history.replaceState(null,"","#"+p);
+  window.scrollTo({top:0});
+}
+$$("[data-page]").forEach(function(b){
+  b.addEventListener("click",function(){showPage(b.dataset.page)});
+});
+window.addEventListener("hashchange",function(){showPage(location.hash.slice(1))});
+
+/* ---------- 共用假資料 ---------- */
+var SERVERS=["台灣1","台灣2","台灣6","台灣7","馬來1"];
+var ITEMS=[
+  {name:"酷爽夏日禮包",id:100101,price:3000},
+  {name:"狂歡夏日禮包",id:100102,price:3000},
+  {name:"命魂經驗豪華禮包",id:100103,price:2500},
+  {name:"百舸爭流禮包",id:100104,price:2000},
+  {name:"符文精華",id:100105,price:400},
+  {name:"無限之塵(1000個)",id:100106,price:5000},
+  {name:"龍馬精神禮包",id:100107,price:3000},
+  {name:"電閃雷鳴禮包",id:100108,price:3000},
+  {name:"疾風閃電勳章",id:100109,price:3000},
+  {name:"冰火兩重天禮包",id:100110,price:3000},
+  {name:"自動副本卷軸",id:100111,price:5},
+  {name:"魔印顏料",id:100112,price:20},
+  {name:"祈禱符",id:100113,price:50}
+];
+function fillServers(sel){
+  sel.innerHTML=SERVERS.map(function(s){return "<option>"+s+"</option>"}).join("");
+}
+["#cServer","#pServer","#bServer"].forEach(function(s){fillServers($(s))});
+
+/* ================= 派發：狀態燈 ================= */
+var lights=SERVERS.map(function(s){return {name:s,state:"open"}});
+function renderLights(){
+  $("#lights").innerHTML=lights.map(function(l){
+    var label=l.state==="open"?"開啟中":(l.state==="closed"?"Block 關閉中":"未知");
+    return '<div class="light '+(l.state==="open"?"":l.state)+'"><div class="bulb"></div>'+
+      '<div class="name">'+l.name+'</div><div class="state">'+label+'</div></div>';
+  }).join("");
+}
+renderLights();
+var openSwitch=$("#openSwitch");
+openSwitch.addEventListener("click",function(){
+  var on=openSwitch.getAttribute("aria-checked")!=="true";
+  openSwitch.setAttribute("aria-checked",on?"true":"false");
+  toast(on?"開服開關已開啟（原型）：週四 17:00 將自動逐台開服":"開服開關已關閉（原型）：週四不自動開服");
+});
+$("#checkLights").addEventListener("click",function(){
+  lights.forEach(function(l){l.state="unknown"}); renderLights();
+  $("#lightsTime").textContent="查證中…（原型）";
+  setTimeout(function(){
+    lights.forEach(function(l){l.state="open"}); renderLights();
+    var d=new Date(),hh=("0"+d.getHours()).slice(-2),mm=("0"+d.getMinutes()).slice(-2);
+    $("#lightsTime").textContent="最後查證：假資料・今天 "+hh+":"+mm+"・5 台開啟中";
+    toast("查證完成（原型）：5 台皆開啟中");
+  },700);
+});
+
+/* ================= 派發：申請方式切換 ================= */
+$$(".seg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+    ["custom","plan","batch"].forEach(function(m){
+      $("#mode-"+m).style.display=(m===b.dataset.mode)?"flex":"none";
+    });
+  });
+});
+
+/* 自訂：道具搜尋 + 已選 */
+var picked=[{name:"酷爽夏日禮包",id:100101,qty:2}];
+function renderPicked(){
+  var box=$("#pickedList");
+  if(!picked.length){box.innerHTML='<p class="empty" style="padding:10px">尚未選擇道具，用上方搜尋加入</p>';return}
+  box.innerHTML=picked.map(function(p,i){
+    return '<div class="picked-item"><div class="nm">'+esc(p.name)+
+      '<span class="id">ID '+p.id+'</span></div>'+
+      '<span class="stepper"><button data-pick="'+i+',-1" aria-label="減少數量">−</button>'+
+      '<input type="number" value="'+p.qty+'" min="1" data-pick-qty="'+i+'" aria-label="數量">'+
+      '<button data-pick="'+i+',1" aria-label="增加數量">＋</button></span>'+
+      '<button class="icon-btn" data-pick-del="'+i+'" aria-label="移除道具">✕</button></div>';
+  }).join("");
+  $$("[data-pick]",box).forEach(function(b){b.addEventListener("click",function(){
+    var a=b.dataset.pick.split(",");var i=+a[0];
+    picked[i].qty=Math.max(1,picked[i].qty+(+a[1]));renderPicked();
+  })});
+  $$("[data-pick-qty]",box).forEach(function(inp){inp.addEventListener("change",function(){
+    picked[+inp.dataset.pickQty].qty=Math.max(1,parseInt(inp.value,10)||1);renderPicked();
+  })});
+  $$("[data-pick-del]",box).forEach(function(b){b.addEventListener("click",function(){
+    picked.splice(+b.dataset.pickDel,1);renderPicked();
+  })});
+}
+renderPicked();
+var searchInput=$("#itemSearch"),suggestList=$("#suggestList");
+searchInput.addEventListener("input",function(){
+  var q=searchInput.value.trim();
+  if(!q){suggestList.classList.remove("open");return}
+  var hits=ITEMS.filter(function(it){return it.name.indexOf(q)>=0}).slice(0,6);
+  suggestList.innerHTML=hits.length?hits.map(function(it){
+    return '<button data-add="'+it.id+'"><span>'+esc(it.name)+'</span><span class="id">ID '+it.id+'</span></button>';
+  }).join(""):'<button disabled><span class="dim">假清單查無此道具</span></button>';
+  suggestList.classList.add("open");
+  $$("[data-add]",suggestList).forEach(function(b){b.addEventListener("click",function(){
+    var it=ITEMS.filter(function(x){return x.id===+b.dataset.add})[0];
+    var exist=picked.filter(function(p){return p.id===it.id})[0];
+    if(exist)exist.qty++;else picked.push({name:it.name,id:it.id,qty:1});
+    renderPicked();searchInput.value="";suggestList.classList.remove("open");
+    toast("已加入："+it.name);
+  })});
+});
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".suggest"))suggestList.classList.remove("open");
+});
+
+/* 綁定切換 */
+var bindSwitch=$("#bindSwitch");
+function bindOn(){return bindSwitch.getAttribute("aria-checked")==="true"}
+bindSwitch.addEventListener("click",function(){
+  var on=!bindOn();
+  bindSwitch.setAttribute("aria-checked",on?"true":"false");
+  bindSwitch.classList.toggle("warn-on",!on);
+  $("#bindLabel").textContent=on?"道具綁定":"道具不綁定";
+  $("#bindWarn").classList.toggle("show",!on);
+  toast(on?"已切換為綁定（預設）":"已切換為不綁定，請特別確認");
+});
+
+/* 方案 */
+var PLANS=[
+  {key:"A",name:"A 方案",desc:"酷爽夏日禮包 ×2＋符文精華 ×50"},
+  {key:"B",name:"B 方案",desc:"狂歡夏日禮包 ×2＋命魂經驗豪華禮包 ×6"},
+  {key:"C",name:"C 方案",desc:"百舸爭流禮包 ×5＋符文精華 ×50＋無限之塵 ×4"}
+];
+var selPlan="B";
+function renderPlans(){
+  $("#planGrid").innerHTML=PLANS.map(function(p){
+    return '<button class="plan-card" data-plan="'+p.key+'" aria-pressed="'+(p.key===selPlan)+'">'+
+      '<div class="pn">'+p.name+'</div><div class="pd">'+p.desc+'</div></button>';
+  }).join("");
+  $$("[data-plan]").forEach(function(b){b.addEventListener("click",function(){
+    selPlan=b.dataset.plan;renderPlans();
+  })});
+}
+renderPlans();
+$$("[data-step]").forEach(function(b){b.addEventListener("click",function(){
+  var a=b.dataset.step.split(",");var inp=document.getElementById(a[0]);
+  inp.value=Math.max(1,(parseInt(inp.value,10)||1)+(+a[1]));
+  inp.dispatchEvent(new Event("change"));
+})});
+
+/* 批量 */
+$("#bItem").innerHTML=ITEMS.map(function(it){
+  return '<option value="'+it.id+'">'+esc(it.name)+"（ID "+it.id+"）</option>"}).join("");
+function batchLines(){
+  return $("#bList").value.split("\n").map(function(s){return s.trim()}).filter(Boolean);
+}
+$("#parseBatch").addEventListener("click",function(){
+  var n=batchLines().length;
+  $("#batchInfo").textContent=n?("解析完成（原型）：共 "+n+" 位角色，將匯總成 1 批待確認"):"清單是空的";
+  toast(n?("已解析 "+n+" 位角色（原型）"):"清單是空的");
+});
+
+/* 待確認 / 紀錄 */
+var pending=[
+  {type:"自訂",server:"台灣1",who:"測試角色甲",items:"酷爽夏日禮包 ×2（綁定）",note:"補償",time:"今天 15:42"},
+  {type:"批量",server:"多伺服器",who:"共 3 位角色",items:"祈禱符 ×10（綁定）",note:"批量送出",time:"今天 15:20"}
+];
+var records=[
+  {type:"方案",server:"台灣6",who:"測試角色丁",items:"B 方案 ×1（綁定）",time:"昨天 18:03",state:"已派發"},
+  {type:"自訂",server:"馬來1",who:"測試角色戊",items:"符文精華 ×50（綁定）",time:"昨天 17:31",state:"已派發"},
+  {type:"自訂",server:"台灣2",who:"測試角色己",items:"自動副本卷軸 ×100（不綁定）",time:"12/18 20:14",state:"已派發"}
+];
+function renderPending(){
+  var box=$("#pendingList");
+  $("#pendingCount").textContent=pending.length+" 筆";
+  $$("[data-pending-count]").forEach(function(el){
+    el.textContent=pending.length;el.style.display=pending.length?"":"none";
+  });
+  if(!pending.length){box.innerHTML='<p class="empty">目前沒有待確認申請</p>';return}
+  box.innerHTML=pending.map(function(r,i){
+    return '<div class="record"><div class="head"><span class="chip accent">'+r.type+'</span>'+
+      '<span class="who">'+esc(r.server)+"・"+esc(r.who)+'</span>'+
+      '<span class="meta">'+r.time+'</span></div>'+
+      '<div class="items">'+esc(r.items)+'</div>'+
+      (r.note?'<div class="note">備註：'+esc(r.note)+"</div>":"")+
+      '<div class="actions"><button class="btn small primary" data-confirm="'+i+'">確認派發</button>'+
+      '<button class="btn small danger" data-cancel="'+i+'">取消申請</button></div></div>';
+  }).join("");
+  $$("[data-confirm]",box).forEach(function(b){b.addEventListener("click",function(){
+    var r=pending.splice(+b.dataset.confirm,1)[0];
+    records.unshift({type:r.type,server:r.server,who:r.who,items:r.items,time:"剛剛",state:"已派發"});
+    renderPending();renderRecords();
+    toast("已確認（原型）："+r.who+" 移入派發紀錄");
+  })});
+  $$("[data-cancel]",box).forEach(function(b){b.addEventListener("click",function(){
+    var r=pending.splice(+b.dataset.cancel,1)[0];
+    renderPending();toast("已取消申請（原型）："+r.who);
+  })});
+}
+function renderRecords(){
+  $("#recordList").innerHTML=records.map(function(r){
+    return '<div class="record"><div class="head"><span class="chip">'+r.type+'</span>'+
+      '<span class="who">'+esc(r.server)+"・"+esc(r.who)+'</span>'+
+      '<span class="chip good">'+r.state+'</span>'+
+      '<span class="meta">'+r.time+'</span></div>'+
+      '<div class="items">'+esc(r.items)+"</div></div>";
+  }).join("");
+}
+renderPending();renderRecords();
+
+function addPending(rec,msg){
+  pending.unshift(rec);renderPending();toast(msg);
+  $("#pendingList").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#submitCustom").addEventListener("click",function(){
+  if(!picked.length){toast("請先選擇至少一項道具");return}
+  var items=picked.map(function(p){return p.name+" ×"+p.qty}).join("、")+
+    "（"+(bindOn()?"綁定":"不綁定")+"）";
+  addPending({type:"自訂",server:$("#cServer").value,who:$("#cChar").value.trim()||"未填角色",
+    items:items,note:$("#cNote").value.trim(),time:"剛剛"},
+    "申請已送出（原型）：進入待確認清單");
+});
+$("#submitPlan").addEventListener("click",function(){
+  addPending({type:"方案",server:$("#pServer").value,who:$("#pChar").value.trim()||"未填角色",
+    items:selPlan+" 方案 ×"+Math.max(1,parseInt($("#planQty").value,10)||1)+"（綁定）",
+    note:"",time:"剛剛"},"方案申請已送出（原型）：進入待確認清單");
+});
+$("#submitBatch").addEventListener("click",function(){
+  var n=batchLines().length;
+  if(!n){toast("角色清單是空的");return}
+  var it=ITEMS.filter(function(x){return x.id===+$("#bItem").value})[0];
+  addPending({type:"批量",server:"多伺服器",who:"共 "+n+" 位角色",
+    items:it.name+" ×"+Math.max(1,parseInt($("#bQty").value,10)||1)+"（綁定）",
+    note:"批量送出",time:"剛剛"},"批量申請已送出（原型）：匯總 1 批待確認");
+});
+
+/* ================= 額外獎勵 ================= */
+var accounts=[
+  {fb:"測試玩家甲",uid:"900000001",server:"台灣1",char:"測試角色甲",recharge:120000,quota:240000,used:166000},
+  {fb:"測試玩家乙",uid:"900000002",server:"台灣2",char:"測試角色乙",recharge:50000,quota:100000,used:40000},
+  {fb:"測試玩家丙",uid:"900000003",server:"馬來1",char:"測試角色丙",recharge:30000,quota:30000,used:30000}
+];
+var selAcct=0;
+function acctLeft(a){return a.quota-a.used}
+function renderAccounts(){
+  $("#acctGrid").innerHTML=accounts.map(function(a,i){
+    var pct=a.quota?Math.round(a.used/a.quota*100):0;
+    return '<div class="acct'+(i===selAcct?" sel":"")+'">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:start">'+
+      '<div><div class="fb">'+esc(a.fb)+'</div><div class="uid">UID '+a.uid+"・"+a.server+"・"+esc(a.char)+"</div></div>"+
+      (i===selAcct?'<span class="chip accent">已選取</span>':"")+"</div>"+
+      '<div class="nums">'+
+      '<div class="num"><div class="k">本月充值</div><div class="v">'+fmt(a.recharge)+"</div></div>"+
+      '<div class="num"><div class="k">總額度</div><div class="v">'+fmt(a.quota)+"</div></div>"+
+      '<div class="num"><div class="k">剩餘額度</div><div class="v left">'+fmt(acctLeft(a))+"</div></div></div>"+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<button class="btn small block" data-acct="'+i+'" style="margin-top:12px">'+
+      (i===selAcct?"兌換申請中":"選取兌換")+"</button></div>";
+  }).join("");
+  $$("[data-acct]").forEach(function(b){b.addEventListener("click",function(){
+    selAcct=+b.dataset.acct;renderAccounts();renderRedeemHead();
+    $("#redeemCard").scrollIntoView({behavior:"smooth",block:"start"});
+    toast("已選取帳戶："+accounts[selAcct].fb+"（原型）");
+  })});
+  renderRedeemHead();
+}
+function renderRedeemHead(){
+  var a=accounts[selAcct];
+  $("#redeemWho").textContent="目前帳戶："+a.fb+"（UID "+a.uid+"）・剩餘額度 "+fmt(acctLeft(a));
+}
+
+var schemes=[
+  {key:"A",name:"A 方案",desc:"酷爽夏日禮包 ×2＋符文精華 ×50",cost:20000,qty:1},
+  {key:"B",name:"B 方案",desc:"狂歡夏日禮包 ×2＋命魂經驗豪華禮包 ×6",cost:20000,qty:0},
+  {key:"C",name:"C 方案",desc:"百舸爭流禮包 ×5＋符文精華 ×50＋無限之塵 ×4",cost:20000,qty:0},
+  {key:"D",name:"D 自選",desc:"自選道具清單，依已選合計扣額",cost:10000,qty:0}
+];
+function renderSchemes(){
+  $("#schemeRows").innerHTML=schemes.map(function(s,i){
+    return '<div class="scheme-row"><div class="letter">'+s.key+'</div>'+
+      '<div class="info"><div class="t">'+s.name+'</div><div class="d">'+s.desc+
+      "・每份扣額 "+fmt(s.cost)+"</div></div>"+
+      '<span class="stepper"><button data-sch="'+i+',-1" aria-label="減少份數">−</button>'+
+      '<input type="number" value="'+s.qty+'" min="0" data-sch-qty="'+i+'" aria-label="'+s.name+'份數">'+
+      '<button data-sch="'+i+',1" aria-label="增加份數">＋</button></span>'+
+      '<span class="dim small">份</span></div>';
+  }).join("");
+  $$("[data-sch]").forEach(function(b){b.addEventListener("click",function(){
+    var a=b.dataset.sch.split(",");
+    schemes[+a[0]].qty=Math.max(0,schemes[+a[0]].qty+(+a[1]));renderSchemes();
+  })});
+  $$("[data-sch-qty]").forEach(function(inp){inp.addEventListener("change",function(){
+    schemes[+inp.dataset.schQty].qty=Math.max(0,parseInt(inp.value,10)||0);renderSchemes();
+  })});
+  var total=schemes.reduce(function(t,s){return t+s.cost*s.qty},0);
+  var parts=schemes.filter(function(s){return s.qty>0})
+    .map(function(s){return s.key+" ×"+s.qty});
+  $("#redeemSummary").textContent=parts.length?parts.join("、"):"尚未選擇方案";
+  $("#redeemTotal").textContent=fmt(total);
+}
+renderAccounts();renderSchemes();
+
+$("#submitRedeem").addEventListener("click",function(){
+  var total=schemes.reduce(function(t,s){return t+s.cost*s.qty},0);
+  if(!total){toast("請先選擇方案份數");return}
+  var a=accounts[selAcct];
+  if(total>acctLeft(a)){toast("額度不足（原型）：剩餘 "+fmt(acctLeft(a))+"，需扣 "+fmt(total));return}
+  a.used+=total;renderAccounts();
+  toast("兌換已送出並派發（原型）："+a.fb+" 扣額 "+fmt(total)+"，剩餘 "+fmt(acctLeft(a)));
+});
+$("#recordRedeem").addEventListener("click",function(){
+  toast("已單純紀錄（原型）：不送出、不扣額");
+});
+
+/* 貼上解析 */
+$("#parsePaste").addEventListener("click",function(){
+  if(!$("#pasteBox").value.trim()){toast("請先貼上申請文字");return}
+  $("#parsedBox").classList.add("show");
+  toast("解析完成（原型）：新客戶，請核對充值與 UID");
+  $("#parsedBox").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("#clearPaste").addEventListener("click",function(){
+  $("#pasteBox").value="";$("#parsedBox").classList.remove("show");
+});
+$("#parsedToForm").addEventListener("click",function(){
+  selAcct=0;schemes[0].qty=1;schemes[3].qty=1;
+  renderAccounts();renderSchemes();
+  $("#redeemCard").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("已帶入兌換申請（原型）：A ×1、D ×1");
+});
+$("#parsedRecordOnly").addEventListener("click",function(){
+  toast("已單純紀錄（原型）：不送出申請");
+});
+
+/* 額度清單 */
+var priceItems=ITEMS.map(function(it,i){
+  return {name:it.name,id:it.id,price:it.price,on:i!==8};
+});
+function renderPrices(){
+  var q=$("#priceSearch").value.trim();
+  var hits=priceItems.filter(function(it){return !q||it.name.indexOf(q)>=0});
+  $("#priceList").innerHTML=hits.length?hits.map(function(it){
+    var idx=priceItems.indexOf(it);
+    return '<div class="price-row'+(it.on?"":" off")+'"><div class="nm">'+esc(it.name)+
+      '<span class="id">ID '+it.id+(it.on?"":"・已關閉兌換")+'</span></div>'+
+      '<span class="pr">價格 '+fmt(it.price)+"</span>"+
+      '<button class="switch mini-switch" role="switch" aria-checked="'+it.on+
+      '" data-price-toggle="'+idx+'" aria-label="'+esc(it.name)+' 可兌換開關"></button></div>';
+  }).join(""):'<p class="empty">查無道具</p>';
+  $$("[data-price-toggle]").forEach(function(b){b.addEventListener("click",function(){
+    var it=priceItems[+b.dataset.priceToggle];
+    it.on=!it.on;renderPrices();
+    toast(it.name+(it.on?" 已開啟兌換（原型）":" 已關閉兌換（原型）：申請選不到，歷史不受影響"));
+  })});
+}
+$("#priceSearch").addEventListener("input",renderPrices);
+renderPrices();
+
+/* ================= 活動設置 ================= */
+$("#actServers").innerHTML=SERVERS.map(function(s){
+  return '<button class="srv-chip" aria-pressed="true" data-srv="'+s+'">'+s+"</button>"}).join("");
+$$("[data-srv]").forEach(function(b){b.addEventListener("click",function(){
+  var on=b.getAttribute("aria-pressed")!=="true";
+  b.setAttribute("aria-pressed",on?"true":"false");
+  toast(b.dataset.srv+(on?" 已加入套用（原型）":" 已取消套用（原型）"));
+})});
+
+function field(label,inner){return '<label class="f"><span>'+label+"</span>"+inner+"</label>"}
+function textIn(v){return '<input type="text" value="'+esc(v)+'">'}
+function numIn(v){return '<input type="number" value="'+v+'">'}
+var activities=[
+  {name:"經驗加倍",on:true,filled:true,sum:"全服 2 倍・維護後至週日 23:59",
+   body:'<div class="row2">'+field("倍率",numIn(2))+field("範圍",'<select><option>全服</option><option>指定地圖</option></select>')+"</div>"+
+     '<div class="row2">'+field("開始",textIn("維護後"))+field("結束",textIn("週日 23:59"))+"</div>"},
+  {name:"充值兌換大回饋",on:true,filled:true,sum:"充值 1:1.2 回饋・上限 50,000",
+   body:'<div class="row2">'+field("回饋比例",textIn("1 : 1.2"))+field("單人上限",numIn(50000))+"</div>"+
+     field("兌換道具",'<select>'+ITEMS.slice(0,6).map(function(it){
+       return "<option>"+esc(it.name)+"</option>"}).join("")+"</select>")},
+  {name:"限時搶購",on:true,filled:true,sum:"酷爽夏日禮包・每日 20:00・限量 100",
+   body:field("搶購道具",'<select>'+ITEMS.slice(0,8).map(function(it){
+       return "<option>"+esc(it.name)+"</option>"}).join("")+"</select>")+
+     '<div class="row2">'+field("搶購價（元寶）",numIn(880))+field("限量",numIn(100))+"</div>"+
+     '<div class="row2">'+field("開始時間",textIn("每日 20:00"))+field("結束時間",textIn("每日 20:30"))+"</div>"},
+  {name:"購物車滿額送",on:false,filled:false,sum:"尚未設置",
+   body:'<div class="row2">'+field("滿額門檻（元寶）",numIn(3000))+field("贈品數量",numIn(1))+"</div>"+
+     field("贈品道具",'<select>'+ITEMS.slice(0,8).map(function(it){
+       return "<option>"+esc(it.name)+"</option>"}).join("")+"</select>")},
+  {name:"聚寶盆",on:true,filled:true,sum:"投入 100 產出 120・每日 3 次",
+   body:'<div class="row2">'+field("投入（元寶）",numIn(100))+field("產出（元寶）",numIn(120))+"</div>"+
+     field("每日次數上限",numIn(3))},
+  {name:"消費累積活動",on:false,filled:false,sum:"尚未設置",
+   body:'<div class="tier-row">'+field("累積消費門檻",numIn(10000))+
+     field("獎勵",textIn("狂歡夏日禮包 ×1"))+
+     '<button class="icon-btn" data-tier-del aria-label="刪除階梯">✕</button></div>'+
+     '<div class="tier-row">'+field("累積消費門檻",numIn(30000))+
+     field("獎勵",textIn("無限之塵(1000個) ×1"))+
+     '<button class="icon-btn" data-tier-del aria-label="刪除階梯">✕</button></div>'+
+     '<button class="btn small ghost" data-tier-add style="justify-self:start">＋ 新增階梯</button>'}
+];
+function renderActivities(){
+  $("#actList").innerHTML=activities.map(function(a,i){
+    return '<div class="card act-card'+(i===0?" open":"")+'" data-act="'+i+'">'+
+      '<button class="act-head" data-act-head="'+i+'" aria-expanded="'+(i===0)+'">'+
+      '<span class="no">'+(i+1)+'</span>'+
+      '<span class="t"><span class="name">'+a.name+'</span><br>'+
+      '<span class="sum">'+esc(a.sum)+"</span></span>"+
+      '<span class="chip '+(a.on?"good":"")+'">'+(a.on?"已啟用":"未啟用")+"</span>"+
+      '<span class="chip '+(a.filled?"accent":"warn")+'">'+(a.filled?"已填":"未填")+"</span>"+
+      '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>'+
+      "</button>"+
+      '<div class="act-body"><div class="stack" style="margin-top:0">'+a.body+
+      '<div class="switch-row"><div><div class="lbl">啟用此活動</div>'+
+      '<div class="desc">關閉則本期不套用</div></div>'+
+      '<button class="switch" role="switch" aria-checked="'+a.on+'" data-act-on="'+i+
+      '" aria-label="'+a.name+' 啟用開關"></button></div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
+      '<button class="btn small" data-act-template="'+i+'">存為範本</button>'+
+      '<button class="btn small primary" data-act-save="'+i+'" style="flex:1;min-width:140px">儲存此項（原型）</button>'+
+      "</div></div></div></div>";
+  }).join("");
+  $$("[data-act-head]").forEach(function(h){h.addEventListener("click",function(){
+    var card=h.closest(".act-card");
+    var open=card.classList.toggle("open");
+    h.setAttribute("aria-expanded",open?"true":"false");
+  })});
+  $$("[data-act-on]").forEach(function(b){b.addEventListener("click",function(){
+    var a=activities[+b.dataset.actOn];
+    a.on=!a.on;
+    var openIdx=$$(".act-card").filter(function(c){return c.classList.contains("open")})
+      .map(function(c){return +c.dataset.act});
+    renderActivities();restoreOpen(openIdx);renderActSummary();
+    toast(a.name+(a.on?" 已啟用（原型）":" 已停用（原型）：本期不套用"));
+  })});
+  $$("[data-act-save]").forEach(function(b){b.addEventListener("click",function(){
+    var a=activities[+b.dataset.actSave];
+    a.filled=true;if(a.sum==="尚未設置")a.sum="已填寫・待整期確認";
+    var openIdx=$$(".act-card").filter(function(c){return c.classList.contains("open")})
+      .map(function(c){return +c.dataset.act});
+    renderActivities();restoreOpen(openIdx);renderActSummary();
+    toast(a.name+" 已儲存（原型）：整期確認時一併套用");
+  })});
+  $$("[data-act-template]").forEach(function(b){b.addEventListener("click",function(){
+    toast(activities[+b.dataset.actTemplate].name+" 已存為範本（原型）");
+  })});
+  $$("[data-tier-del]").forEach(function(b){b.addEventListener("click",function(){
+    b.closest(".tier-row").remove();toast("已刪除階梯（原型）");
+  })});
+  $$("[data-tier-add]").forEach(function(b){b.addEventListener("click",function(){
+    var row=document.createElement("div");row.className="tier-row";
+    row.innerHTML=field("累積消費門檻",numIn(50000))+field("獎勵",textIn("獎勵道具 ×1"))+
+      '<button class="icon-btn" aria-label="刪除階梯">✕</button>';
+    b.parentNode.insertBefore(row,b);
+    row.querySelector(".icon-btn").addEventListener("click",function(){
+      row.remove();toast("已刪除階梯（原型）");
+    });
+    toast("已新增階梯（原型）");
+  })});
+}
+function restoreOpen(idxs){
+  $$(".act-card").forEach(function(c){
+    var open=idxs.indexOf(+c.dataset.act)>=0;
+    c.classList.toggle("open",open);
+    c.querySelector("[data-act-head]").setAttribute("aria-expanded",open?"true":"false");
+  });
+}
+function renderActSummary(){
+  var on=activities.filter(function(a){return a.on}).length;
+  var filled=activities.filter(function(a){return a.filled}).length;
+  $("#actSummary").textContent="6 項活動・已啟用 "+on+" 項・已填 "+filled+" 項";
+}
+renderActivities();renderActSummary();
+$("#periodSel").addEventListener("change",function(){
+  toast("已切換期別（原型）："+this.value);
+});
+
+/* 整期確認 modal */
+var modalBack=$("#modalBack");
+$("#confirmPeriod").addEventListener("click",function(){
+  $("#modalSub").textContent=$("#periodSel").value+"・"+$("#periodRange").value+
+    "・套用 "+$$("[data-srv][aria-pressed='true']").length+" 台伺服器";
+  $("#modalBody").innerHTML=activities.map(function(a){
+    var state=!a.on?'<span class="chip">未啟用・不套用</span>'
+      :(a.filled?'<span class="chip good">將套用</span>':'<span class="chip warn">已啟用但未填</span>');
+    return '<div class="sum-row"><span>'+a.name+
+      '<span class="dim small" style="display:block">'+esc(a.sum)+"</span></span>"+state+"</div>";
+  }).join("");
+  modalBack.classList.add("show");
+});
+function closeModal(){modalBack.classList.remove("show")}
+$("#modalCancel").addEventListener("click",closeModal);
+modalBack.addEventListener("click",function(e){if(e.target===modalBack)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+$("#modalOk").addEventListener("click",function(){
+  closeModal();
+  toast("整期已確認（原型）：不會真的套用到伺服器");
+});
+
+/* 初始頁（hash 記住目前頁） */
+showPage(location.hash.slice(1)||"dispatch");
+})();
+</script>
+</body>
+</html>
