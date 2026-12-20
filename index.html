@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>魔力學堂額外獎勵</title>
+    <meta name="description" content="魔力學堂每月充值額外獎勵：規則、A／B／C／D 方案與自選道具價格查詢，選好道具填寫申請並直接送出。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a1120;
+        --bg-2: #0e1830;
+        --panel: #16233d;
+        --panel-2: #1b2c4c;
+        --line: #2b3f63;
+        --line-soft: #223354;
+        --text: #eef2fb;
+        --muted: #a7b6d3;
+        --faint: #7e90b5;
+        --gold: #e9b84f;
+        --gold-deep: #c9922e;
+        --gold-ink: #241a04;
+        --teal: #3fd9a4;
+        --radius: 16px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input { font: inherit; }
+      button { min-height: 2.25rem; }
+      a { color: inherit; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative;
+        text-align: center;
+        padding: 44px 20px 34px;
+        margin: 0 -16px;
+        background:
+          radial-gradient(circle at 50% -40px, rgba(233, 184, 79, 0.16), transparent 340px),
+          linear-gradient(180deg, var(--bg-2), var(--bg));
+        border-bottom: 1px solid var(--line-soft);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background-image: radial-gradient(rgba(167, 182, 211, 0.13) 1px, transparent 1.4px);
+        background-size: 26px 26px;
+        mask-image: linear-gradient(180deg, black, transparent 78%);
+        -webkit-mask-image: linear-gradient(180deg, black, transparent 78%);
+        pointer-events: none;
+      }
+      .hero > * { position: relative; }
+      .ornament { color: var(--gold); font-size: 13px; letter-spacing: 0.9em; text-indent: 0.9em; }
+      h1 {
+        font-family: "Noto Serif TC", "Songti TC", serif;
+        font-weight: 900;
+        font-size: clamp(34px, 9vw, 54px);
+        letter-spacing: 0.06em;
+        margin: 10px 0 6px;
+        line-height: 1.2;
+      }
+      .hero-sub { color: var(--muted); margin: 0 auto 22px; max-width: 34em; font-size: 15px; }
+      .hero-sub strong { color: var(--gold); font-weight: 700; }
+      .apply-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 52px; padding: 12px 34px;
+        background: linear-gradient(180deg, #f3c96b, var(--gold) 55%, var(--gold-deep));
+        color: var(--gold-ink);
+        font-weight: 900; font-size: 17px; letter-spacing: 0.04em;
+        border: none; border-radius: 999px; text-decoration: none;
+        box-shadow: 0 6px 22px rgba(233, 184, 79, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+      }
+      .apply-btn:active { transform: translateY(1px); }
+      .apply-btn svg { flex: none; }
+      .steps {
+        display: flex; justify-content: center; gap: 8px 26px; flex-wrap: wrap;
+        margin: 24px auto 0; padding: 0; list-style: none;
+        color: var(--muted); font-size: 13.5px;
+      }
+      .steps li { display: flex; align-items: center; gap: 7px; }
+      .steps .n {
+        width: 20px; height: 20px; border-radius: 50%; flex: none;
+        border: 1px solid var(--gold-deep); color: var(--gold);
+        display: grid; place-items: center; font-size: 12px; font-weight: 700;
+      }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 40px; }
+      h2 {
+        font-family: "Noto Serif TC", "Songti TC", serif;
+        font-size: 23px; font-weight: 900; letter-spacing: 0.05em;
+        margin: 0 0 4px; display: flex; align-items: center; gap: 12px;
+      }
+      h2::before { content: ""; width: 5px; height: 24px; border-radius: 3px; background: var(--gold); flex: none; }
+      .section-note { color: var(--muted); font-size: 14px; margin: 0 0 18px 17px; }
+
+      /* ---------- Rules ---------- */
+      .tiers { display: grid; gap: 10px; }
+      .tier {
+        display: grid; grid-template-columns: 128px 1fr; gap: 6px 18px;
+        background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); padding: 16px 18px;
+      }
+      .tier .amt { font-size: 15px; color: var(--muted); }
+      .tier .amt b {
+        display: block; font-size: 24px; color: var(--text); font-weight: 900;
+        font-variant-numeric: tabular-nums; line-height: 1.25;
+      }
+      .tier .gain { align-self: center; font-size: 15.5px; }
+      .tier .gain b { color: var(--gold); font-variant-numeric: tabular-nums; }
+      .tier .gain .ex { display: block; color: var(--faint); font-size: 13px; margin-top: 2px; }
+      .tier.top { border-color: var(--gold-deep); background: linear-gradient(180deg, #1d2c4e, var(--panel)); }
+      .rules-notes {
+        margin: 14px 0 0; padding: 16px 18px 16px 38px;
+        background: rgba(22, 35, 61, 0.55); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); color: var(--muted); font-size: 14.5px;
+      }
+      .rules-notes li { margin: 5px 0; }
+      .rules-notes li::marker { color: var(--gold); }
+      .rules-notes b { color: var(--text); }
+
+      /* ---------- Plans ---------- */
+      .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .plan {
+        background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); padding: 20px; position: relative;
+      }
+      .plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .plan-letter {
+        font-family: "Noto Serif TC", serif; font-size: 40px; font-weight: 900;
+        color: var(--gold); line-height: 1;
+      }
+      .plan-quota { text-align: right; color: var(--muted); font-size: 13px; }
+      .plan-quota b { display: block; color: var(--text); font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.2; }
+      .plan ul { margin: 14px 0 0; padding: 14px 0 0; border-top: 1px dashed var(--line); list-style: none; }
+      .plan li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; }
+      .plan li .qty { color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+      .plan .plan-note { color: var(--muted); font-size: 14px; margin: 14px 0 0; padding-top: 14px; border-top: 1px dashed var(--line); }
+      .plan.custom { border-color: var(--gold-deep); }
+
+      /* ---------- Item search ---------- */
+      .searchbar {
+        position: sticky; top: 10px; z-index: 20;
+        background: rgba(14, 24, 48, 0.94); backdrop-filter: blur(8px);
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+      .search-row { display: flex; align-items: center; gap: 10px; }
+      .search-row svg { flex: none; color: var(--faint); margin-left: 6px; }
+      #q {
+        flex: 1; min-width: 0; min-height: 44px;
+        background: transparent; border: none; outline: none;
+        color: var(--text); font-size: 17px;
+      }
+      #q::placeholder { color: var(--faint); }
+      #clear {
+        flex: none; width: 38px; height: 38px; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--panel);
+        color: var(--muted); font-size: 16px; cursor: pointer; display: none;
+      }
+      #clear.show { display: block; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .chip {
+        min-height: 38px; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+        background: var(--panel); border: 1px solid var(--line);
+        color: var(--muted); font-size: 13px; font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 700; }
+      .count-line { color: var(--faint); font-size: 13px; margin: 10px 4px 2px; }
+      .count-line b { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+      .group { margin-top: 22px; }
+      .group-head {
+        display: flex; align-items: baseline; gap: 10px; margin: 0 2px 8px;
+      }
+      .group-head .gp { color: var(--gold); font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; }
+      .group-head .gl { color: var(--faint); font-size: 13px; }
+      .group-head::after { content: ""; flex: 1; border-top: 1px solid var(--line-soft); transform: translateY(-4px); }
+      .items {
+        background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); overflow: hidden;
+      }
+      .item {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        min-height: 54px; padding: 8px 12px 8px 16px;
+        border-bottom: 1px solid var(--line-soft); font-size: 16px;
+      }
+      .item:last-child { border-bottom: none; }
+      .item:hover { background: var(--panel-2); }
+      .copy-area {
+        flex: 1; min-width: 0; min-height: 44px; padding: 4px 0;
+        display: flex; align-items: center; gap: 8px; text-align: left;
+        background: none; border: none; color: var(--text); cursor: pointer; font-size: 16px;
+      }
+      .item .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .add-btn {
+        flex: none; min-height: 38px; padding: 6px 13px; border-radius: 999px;
+        background: rgba(233, 184, 79, 0.14); border: 1px solid var(--gold-deep);
+        color: var(--gold); font-size: 14px; font-weight: 700; cursor: pointer;
+      }
+      .add-btn:active { background: var(--gold); color: var(--gold-ink); }
+      .item .price { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; flex: none; }
+      .item .price b { color: var(--text); font-size: 16px; }
+      .item .copy-ic { flex: none; color: var(--faint); display: grid; place-items: center; }
+      .item.copied .copy-ic { color: var(--teal); }
+      .empty {
+        text-align: center; color: var(--muted); padding: 44px 20px;
+        background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius);
+        margin-top: 22px; font-size: 15px;
+      }
+      .empty b { color: var(--text); }
+
+      /* ---------- Apply form ---------- */
+      #apply { scroll-margin-top: 16px; }
+      [hidden] { display: none !important; }
+      .apply-card {
+        background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); padding: 20px;
+      }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .field label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+      .field .req { color: var(--gold); }
+      .field input, .field select, .field textarea {
+        width: 100%; min-height: 48px; padding: 11px 12px;
+        background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px;
+        color: var(--text); font-size: 16px; outline: none;
+      }
+      .field textarea { min-height: 76px; resize: vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold-deep); }
+      .field [aria-invalid="true"] { border-color: #e05d5d; }
+      .field .hint { color: var(--faint); font-size: 12.5px; margin: 5px 0 0; }
+      .field .plan-d-note { color: var(--gold); font-size: 13.5px; font-weight: 500; margin: 7px 0 0; }
+      .err { display: none; color: #ff9a9a; font-size: 13px; margin: 5px 0 0; }
+      .err.show { display: block; }
+      .field.full { grid-column: 1 / -1; }
+      .selected-box {
+        margin-top: 18px; padding: 14px 16px;
+        border: 1px dashed var(--line); border-radius: 12px;
+        background: rgba(14, 24, 48, 0.55);
+      }
+      .selected-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .selected-head b { font-size: 15px; }
+      .selected-head .total { color: var(--muted); font-size: 13.5px; }
+      .selected-head .total b { color: var(--gold); font-size: 19px; font-variant-numeric: tabular-nums; }
+      .sel-empty { color: var(--faint); font-size: 14px; margin: 10px 0 2px; }
+      .sel-row {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: 15px;
+      }
+      .sel-row .sel-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .sel-row .sel-name small { display: block; color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+      .qty-ctl { display: flex; align-items: center; gap: 6px; flex: none; }
+      .qty-btn {
+        width: 34px; height: 34px; min-height: 34px; border-radius: 50%;
+        border: 1px solid var(--line); background: var(--panel-2);
+        color: var(--text); font-size: 17px; cursor: pointer; line-height: 1;
+      }
+      .qty-num { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .sel-sub { flex: none; min-width: 58px; text-align: right; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .sel-remove {
+        flex: none; width: 34px; height: 34px; min-height: 34px; border-radius: 50%;
+        border: none; background: none; color: var(--faint); font-size: 15px; cursor: pointer;
+      }
+      .plan-hint { color: var(--faint); font-size: 13px; margin: 10px 0 0; }
+      .submit-btn {
+        width: 100%; min-height: 54px; margin-top: 20px; padding: 13px 24px;
+        background: linear-gradient(180deg, #f3c96b, var(--gold) 55%, var(--gold-deep));
+        color: var(--gold-ink); font-weight: 900; font-size: 17px; letter-spacing: 0.04em;
+        border: none; border-radius: 999px; cursor: pointer;
+        box-shadow: 0 6px 22px rgba(233, 184, 79, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+      }
+      .submit-btn:disabled { opacity: 0.55; cursor: default; }
+      .fallback { text-align: center; color: var(--faint); font-size: 13px; margin: 14px 0 0; }
+      .fallback a { color: var(--gold); }
+      .success { text-align: center; padding: 26px 10px 8px; }
+      .success .check {
+        width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%;
+        border: 2px solid var(--teal); color: var(--teal); display: grid; place-items: center;
+      }
+      .success h3 { margin: 0 0 6px; font-size: 20px; }
+      .success p { color: var(--muted); margin: 0 auto 18px; max-width: 30em; font-size: 14.5px; }
+      .again-btn {
+        min-height: 46px; padding: 10px 26px; border-radius: 999px; cursor: pointer;
+        background: var(--panel-2); border: 1px solid var(--line); color: var(--text); font-weight: 700;
+      }
+      .plan-pick {
+        width: 100%; min-height: 44px; margin-top: 16px; border-radius: 999px; cursor: pointer;
+        background: rgba(233, 184, 79, 0.12); border: 1px solid var(--gold-deep);
+        color: var(--gold); font-weight: 700; font-size: 15px;
+      }
+      .plan-pick:active { background: var(--gold); color: var(--gold-ink); }
+      .cartbar {
+        position: fixed; left: 50%; transform: translateX(-50%); z-index: 40;
+        bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex; align-items: center; gap: 14px;
+        max-width: calc(100vw - 24px); padding: 8px 8px 8px 18px;
+        background: var(--panel-2); border: 1px solid var(--gold-deep); border-radius: 999px;
+        box-shadow: 0 14px 36px rgba(0,0,0,0.5); font-size: 14.5px; white-space: nowrap;
+      }
+      .cartbar b { color: var(--gold); font-variant-numeric: tabular-nums; }
+      .cartbar a {
+        flex: none; padding: 10px 18px; border-radius: 999px; text-decoration: none;
+        background: linear-gradient(180deg, #f3c96b, var(--gold) 55%, var(--gold-deep));
+        color: var(--gold-ink); font-weight: 900;
+      }
+      body.has-cart { padding-bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      body.has-cart .toast { bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      @media (max-width: 620px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .apply-card { padding: 16px; }
+        .item .price .price-label { display: none; }
+      }
+
+      /* ---------- Footer ---------- */
+      .footer {
+        margin-top: 52px; text-align: center;
+        border-top: 1px solid var(--line-soft); padding-top: 36px;
+      }
+      .footer p { color: var(--muted); font-size: 14.5px; margin: 0 auto 20px; max-width: 32em; }
+      .footer .fine { color: var(--faint); font-size: 12.5px; margin: 22px auto 0; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 16px); z-index: 50;
+        background: #0f2b22; border: 1px solid var(--teal); color: #d9f7ea;
+        padding: 11px 20px; border-radius: 999px; font-size: 15px; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: opacity 0.22s, transform 0.22s;
+        max-width: calc(100vw - 32px); text-align: center;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      @media (max-width: 620px) {
+        .plans { grid-template-columns: 1fr; }
+        .tier { grid-template-columns: 104px 1fr; padding: 14px 16px; }
+        .tier .amt b { font-size: 20px; }
+        .hero { padding-top: 36px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="ornament" aria-hidden="true">◆ ◆ ◆</div>
+        <h1>魔力學堂額外獎勵</h1>
+        <p class="hero-sub">每月充值達門檻即可獲得獎勵額度，兌換 <strong>A／B／C 方案</strong>或 <strong>D 自選道具</strong>。查好道具、加入清單，再於下方填寫申請即可。</p>
+        <a class="apply-btn" href="#apply">
+          填寫申請
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <ol class="steps">
+          <li><span class="n">1</span>查詢方案與道具價格</li>
+          <li><span class="n">2</span>點「加入」選自選道具</li>
+          <li><span class="n">3</span>填寫申請並送出</li>
+        </ol>
+      </header>
+
+      <section aria-labelledby="rules-h">
+        <h2 id="rules-h">獎勵規則</h2>
+        <p class="section-note">以每月累計充值計算，額度可兌換下方方案或自選道具。</p>
+        <div class="tiers">
+          <div class="tier">
+            <div class="amt">每月充值每滿<b>10,000</b></div>
+            <div class="gain">獲得獎勵額度 <b>20,000</b>，超過 100,000 後仍持續累積。
+              <span class="ex">例：充值 30,000 → 獎勵額度 60,000</span>
+            </div>
+          </div>
+          <div class="tier">
+            <div class="amt">當月充值滿<b>50,000</b></div>
+            <div class="gain">再加碼額度 <b>50,000</b>。
+              <span class="ex">例：充值 50,000 → 獎勵額度 100,000 ＋ 加碼 50,000 ＝ 150,000</span>
+            </div>
+          </div>
+          <div class="tier top">
+            <div class="amt">當月充值滿<b>100,000</b></div>
+            <div class="gain">加碼額度提高至 <b>200,000</b>（封頂），另贈<b>客製化服務 1 次</b>。
+              <span class="ex">例：充值 100,000 → 獎勵額度 200,000 ＋ 加碼 200,000 ＝ 400,000</span>
+            </div>
+          </div>
+        </div>
+        <ul class="rules-notes">
+          <li><b>D 自選額度減半：</b>當月充值未滿 50,000 時，D 自選額度減半（10,000）；當月充值達 50,000／100,000 時，扣住的額度將補回。</li>
+          <li><b>核對後派發：</b>送出申請後，將核對 UID 與充值紀錄，確認無誤後派發至角色。</li>
+          <li><b>伺服器須一致：</b>申請的伺服器與角色，須與充值伺服器相同。</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="plans-h">
+        <h2 id="plans-h">兌換方案</h2>
+        <p class="section-note">A／B／C 為固定內容方案，D 為自選道具；每份方案扣除對應額度。</p>
+        <div class="plans">
+          <article class="plan">
+            <div class="plan-head">
+              <div class="plan-letter">A</div>
+              <div class="plan-quota">扣除額度<b>20,000</b></div>
+            </div>
+            <ul>
+              <li><span>兢兢業業禮包</span><span class="qty">× 3</span></li>
+              <li><span>黑曜石精華禮包</span><span class="qty">× 20</span></li>
+            </ul>
+            <button type="button" class="plan-pick" data-plan="A 方案">選 A 方案申請</button>
+          </article>
+          <article class="plan">
+            <div class="plan-head">
+              <div class="plan-letter">B</div>
+              <div class="plan-quota">扣除額度<b>20,000</b></div>
+            </div>
+            <ul>
+              <li><span>狂歡夏日禮包</span><span class="qty">× 2</span></li>
+              <li><span>命魂經驗豪華禮包</span><span class="qty">× 6</span></li>
+            </ul>
+            <button type="button" class="plan-pick" data-plan="B 方案">選 B 方案申請</button>
+          </article>
+          <article class="plan">
+            <div class="plan-head">
+              <div class="plan-letter">C</div>
+              <div class="plan-quota">扣除額度<b>20,000</b></div>
+            </div>
+            <ul>
+              <li><span>百舸爭流禮包</span><span class="qty">× 5</span></li>
+              <li><span>符文精華</span><span class="qty">× 50</span></li>
+              <li><span>無限之塵(1000個)</span><span class="qty">× 4</span></li>
+            </ul>
+            <button type="button" class="plan-pick" data-plan="C 方案">選 C 方案申請</button>
+          </article>
+          <article class="plan custom">
+            <div class="plan-head">
+              <div class="plan-letter">D</div>
+              <div class="plan-quota">自選額度<b>10,000</b></div>
+            </div>
+            <p class="plan-note">自選下方道具清單，依價格（額度）合計兌換。備註：如當月充值未滿 50,000，獎勵額度減半；達 50,000／100,000 時補回。</p>
+            <button type="button" class="plan-pick" data-plan="D 自選">選 D 自選申請</button>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="items-h">
+        <h2 id="items-h">自選道具查詢</h2>
+        <p class="section-note">價格即兌換所需額度。點道具名稱可複製；選 D 自選時，點「加入」把道具放進已選清單。</p>
+
+        <div class="searchbar">
+          <div class="search-row">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input id="q" type="search" placeholder="搜尋道具名稱，例如：禮包" aria-label="搜尋道具名稱" autocomplete="off" />
+            <button id="clear" type="button" aria-label="清除搜尋">✕</button>
+          </div>
+          <div class="chips" id="chips" role="group" aria-label="依價格範圍篩選"></div>
+          <p class="count-line" id="count" aria-live="polite"></p>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <section id="apply" aria-labelledby="apply-h">
+        <h2 id="apply-h">填寫申請</h2>
+        <p class="section-note">填好後按「送出申請」即可。送出後我們核對 UID 與充值紀錄，確認無誤後派發至角色。</p>
+        <div class="apply-card">
+          <form id="apply-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-fb">FB 名稱 <span class="req">*</span></label>
+                <input id="f-fb" type="text" autocomplete="name" placeholder="你的 Facebook 名稱" />
+                <p class="err" id="err-fb">請填寫 FB 名稱</p>
+              </div>
+              <div class="field">
+                <label for="f-uid">UID <span class="req">*</span></label>
+                <input id="f-uid" type="text" inputmode="numeric" autocomplete="off" placeholder="例：12345678" />
+                <p class="hint">請填遊戲帳號 UID（數字）</p>
+                <p class="err" id="err-uid">請填寫 UID（數字）</p>
+              </div>
+              <div class="field">
+                <label for="f-server">伺服器 <span class="req">*</span></label>
+                <select id="f-server">
+                  <option value="">請選擇伺服器</option>
+                <option value="S1">S1</option>
+                <option value="S2">S2</option>
+                <option value="S3">S3</option>
+                <option value="S4">S4</option>
+                <option value="S5">S5</option>
+                <option value="S6">S6</option>
+                <option value="S7">S7</option>
+                <option value="S8">S8</option>
+                <option value="S9">S9</option>
+                <option value="S10">S10</option>
+                <option value="S11">S11</option>
+                <option value="S12">S12</option>
+                <option value="S13">S13</option>
+                <option value="S14">S14</option>
+                <option value="S15">S15</option>
+                <option value="S16">S16</option>
+                </select>
+                <p class="hint">須與充值伺服器相同</p>
+                <p class="err" id="err-server">請選擇伺服器</p>
+              </div>
+              <div class="field">
+                <label for="f-char">角色名稱 <span class="req">*</span></label>
+                <input id="f-char" type="text" autocomplete="off" placeholder="完整角色名稱" />
+                <p class="hint">請填完整角色名稱，包含特殊符號（須與充值伺服器上的角色相同）</p>
+                <p class="err" id="err-char">請填寫角色名稱</p>
+              </div>
+              <div class="field full">
+                <label for="f-plan">申請方案 <span class="req">*</span></label>
+                <select id="f-plan">
+                  <option value="">請選擇申請方案</option>
+                  <option value="A 方案">A 方案：兢兢業業禮包 ×3＋黑曜石精華禮包 ×20（扣除額度 20,000）</option>
+                  <option value="B 方案">B 方案：狂歡夏日禮包 ×2＋命魂經驗豪華禮包 ×6（扣除額度 20,000）</option>
+                  <option value="C 方案">C 方案：百舸爭流禮包 ×5＋符文精華 ×50＋無限之塵(1000個) ×4（扣除額度 20,000）</option>
+                  <option value="D 自選">D 自選：自選道具（依已選清單合計額度）</option>
+                </select>
+                <p class="plan-d-note" id="plan-d-note" hidden>備註：如當月充值未滿 50,000，獎勵額度減半</p>
+                <p class="err" id="err-plan">請選擇申請方案</p>
+              </div>
+            </div>
+
+            <div class="selected-box" id="selected-box">
+              <div class="selected-head">
+                <b>已選道具（D 自選）</b>
+                <span class="total">總額度 <b id="sel-total">0</b></span>
+              </div>
+              <div id="sel-list"></div>
+              <p class="plan-hint" id="plan-hint"></p>
+              <p class="err" id="err-items">選 D 自選時，請先在上方道具清單點「加入」選擇道具</p>
+            </div>
+
+            <div class="field" style="margin-top:16px">
+              <label for="f-note">備註</label>
+              <textarea id="f-note" placeholder="其他想補充的說明（選填）"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submit-btn">送出申請</button>
+            <p class="err" id="err-submit" style="text-align:center">送出失敗，請檢查網路連線後再試一次。</p>
+          </form>
+
+          <div class="success" id="success" hidden>
+            <div class="check" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3>申請已送出</h3>
+            <p>請與魔力學堂粉絲團小編聯繫，告知已送出申請，我們核對後派發。</p>
+            <button type="button" class="again-btn" id="again-btn">再填一份申請</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>查好方案或自選道具後，於上方填寫申請送出即可。申請時請確認 UID、伺服器與角色名稱（包含特殊符號）填寫正確，且與充值伺服器相同。</p>
+        <a class="apply-btn" href="#apply">
+          填寫申請
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <p class="fine">魔力學堂額外獎勵 · 道具與價格以申請當下公告為準</p>
+      </footer>
+    </div>
+
+    <div class="cartbar" id="cartbar" hidden><span>已選 <b id="cart-count">0</b> 項 · 總額度 <b id="cart-total">0</b></span><a href="#apply">填寫申請</a></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      var ITEMS = [{"name":"自動副本卷軸","price":5},{"name":"魔印顏料","price":20},{"name":"祈禱符","price":50},{"name":"印石碎片","price":50},{"name":"幻能粉塵袋子","price":100},{"name":"坐騎進化藥水禮包","price":100},{"name":"星魂石禮包","price":100},{"name":"自然精華","price":100},{"name":"榮譽之玉（10個）","price":120},{"name":"秘銀禮盒","price":160},{"name":"鑰匙禮包","price":200},{"name":"紋章經驗禮包","price":200},{"name":"戰魂意志鑰匙","price":200},{"name":"符文精華","price":200},{"name":"黑曜石禮盒","price":200},{"name":"高級坐騎進化藥水禮包","price":200},{"name":"祈靈之鑰","price":200},{"name":"洗煉之鑰","price":200},{"name":"靈犀之果","price":200},{"name":"魔物手記快速戰鬥券","price":200},{"name":"高級命魂經驗禮包","price":300},{"name":"龍蜒香(40個)","price":300},{"name":"紅色頂級魔心自選寶箱","price":350},{"name":"魂精之實","price":400},{"name":"魔能寶石（大）","price":400},{"name":"海鮮全家福","price":400},{"name":"大塊優質神諭結晶","price":400},{"name":"黑曜石精華禮包","price":500},{"name":"招財旺禮包","price":500},{"name":"五彩之羽","price":500},{"name":"龍小青禮包","price":500},{"name":"紫色天賦石禮包","price":500},{"name":"稀有美食包","price":500},{"name":"鼠來寶禮包","price":500},{"name":"玄冥武靈禮包","price":500},{"name":"聚靈石寶箱","price":500},{"name":"雷霆麟影禮包","price":500},{"name":"黑曜石精華禮盒","price":600},{"name":"大白飛行器（30天）","price":600},{"name":"完美抗性石禮包","price":700},{"name":"紅色頂級稀有魔心自選寶箱","price":750},{"name":"傳承訓練書","price":800},{"name":"高級英靈點禮包","price":800},{"name":"快樂稻草人真魂","price":1000},{"name":"姬秋沙真魂","price":1000},{"name":"百舸爭流禮包","price":1000},{"name":"混沌魔晶（120個）","price":1000},{"name":"契約之石禮包","price":1000},{"name":"龍鱗袋","price":1000},{"name":"達萌真魂（7天）","price":1000},{"name":"橙色寵物寶石禮包","price":1000},{"name":"星辰精華大禮包","price":1000},{"name":"夜魅禮包","price":1000},{"name":"稀有飛行器禮包","price":1000},{"name":"瓊枝玉樹禮包","price":1000},{"name":"品質重生丹","price":1000},{"name":"幻想真魂自選包","price":1200},{"name":"忠誠令牌禮包","price":1200},{"name":"戰寵手符禮包","price":1200},{"name":"大白時裝（30天）","price":1300},{"name":"狂戰勳章禮包","price":1500},{"name":"高能元素鑰匙","price":1500},{"name":"千嬌百媚禮包","price":1500},{"name":"幸運食譜配方鑰匙","price":1500},{"name":"極品橙色幻化寵自選包","price":1500},{"name":"極品橙色幻化寵禮包","price":1500},{"name":"混沌魔晶豪華禮包","price":1500},{"name":"紅頂稀有魔心寶箱","price":1500},{"name":"戰魂之歌","price":1500},{"name":"吉星高照禮包","price":1500},{"name":"無限之塵(1000個)","price":1800},{"name":"高級紋章經驗禮包","price":1800},{"name":"橙色稀有符文寶箱","price":1800},{"name":"命魂經驗豪華禮包","price":2000},{"name":"神界水晶豪華禮包","price":2000},{"name":"“魔力學堂”勳章","price":2000},{"name":"橙色寵物寶石自選包","price":2000},{"name":"探險禮包","price":2000},{"name":"石破天驚大禮包","price":2000},{"name":"橙色符文自選寶箱","price":2000},{"name":"黑曜石華麗寶箱","price":2000},{"name":"黑曜石自選寶箱","price":2000},{"name":"黑曜石精華寶箱","price":2000},{"name":"風雨同舟禮包","price":2000},{"name":"星辰精華超級大禮包","price":2000},{"name":"精靈技能書禮包","price":2000},{"name":"一葉知秋禮包","price":2000},{"name":"帕紹爾禮包","price":2100},{"name":"五級食譜隨機禮包","price":2500},{"name":"橙色毀滅符文寶箱","price":2500},{"name":"偉岸如山禮包","price":2500},{"name":"地久天長禮包","price":2500},{"name":"緒任克斯 迷霧之葦禮包","price":2500},{"name":"新勳章禮包（30天）","price":2500},{"name":"流光飛舞禮包","price":2500},{"name":"清涼夏日禮包","price":2500},{"name":"雪花飄飄禮包","price":2500},{"name":"闔家歡樂禮包","price":2500},{"name":"初級人型系要訣","price":3000},{"name":"新勳章禮包","price":3000},{"name":"“一騎絕塵”勳章","price":3000},{"name":"「疾風閃電」勳章","price":3000},{"name":"稀有技能書禮包","price":3000},{"name":"冰火兩重天禮包","price":3000},{"name":"疾風閃電勳章","price":3000},{"name":"電閃雷鳴禮包","price":3000},{"name":"龍馬精神禮包","price":3000},{"name":"酷爽夏日禮包","price":3000},{"name":"桂馥蘭香禮包","price":3000},{"name":"策馬奔騰禮包","price":3500},{"name":"高階寵物訓練書超值大禮包","price":3500},{"name":"至尊遠古神兵禮包","price":4000},{"name":"經典禮包","price":4000},{"name":"經典遠古神兵禮包","price":4000},{"name":"新經典命魂禮包","price":4000},{"name":"1級至尊包","price":4000},{"name":"祈靈石超級禮包","price":4000},{"name":"新經典主神器大禮包","price":4000},{"name":"兢兢業業禮包","price":4000},{"name":"瑞雪紛飛禮包","price":4000},{"name":"紅葉添香禮包","price":4000},{"name":"稀有五級羽毛自選包","price":4000},{"name":"天賦異稟禮包","price":4000},{"name":"冰封王座禮包","price":4500},{"name":"九天攬月禮包","price":4500},{"name":"狂歡夏日禮包","price":5000},{"name":"創世之破禮包","price":5000},{"name":"冰清玉潔禮包","price":5000},{"name":"紫色龍小青禮包","price":5000},{"name":"紫色鼠來寶禮包","price":5000},{"name":"砲擊","price":5000},{"name":"紫色金翼朱翎禮包","price":5000},{"name":"紫色白虎嘯野禮包","price":5000},{"name":"紫色雷霆麟影禮包","price":5000},{"name":"紫色玄冥武靈禮包","price":5000},{"name":"稀有勳章禮包","price":5000},{"name":"久久如意禮包","price":6000},{"name":"君臨天下禮包","price":6000},{"name":"興高采烈禮包","price":7500},{"name":"永結同心禮包","price":10000},{"name":"遠古聖獸禮包","price":13500},{"name":"聖獸毀滅禮包","price":13500},{"name":"橙色翅膀寵物禮包","price":16000},{"name":"“叢林之王”勳章","price":20000},{"name":"海鮮全家福食譜","price":30000},{"name":"經典主神器禮包(七階)","price":50000}];
+
+      var RANGES = [
+        { label: "全部價格", min: 0, max: Infinity },
+        { label: "500 以下", min: 0, max: 500 },
+        { label: "501 – 1,000", min: 501, max: 1000 },
+        { label: "1,001 – 2,500", min: 1001, max: 2500 },
+        { label: "2,501 – 5,000", min: 2501, max: 5000 },
+        { label: "5,000 以上", min: 5001, max: Infinity }
+      ];
+      var activeRange = 0;
+
+      var qEl = document.getElementById("q");
+      var clearEl = document.getElementById("clear");
+      var chipsEl = document.getElementById("chips");
+      var countEl = document.getElementById("count");
+      var resultsEl = document.getElementById("results");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function fmt(n) { return n.toLocaleString("en-US"); }
+      function esc(s) {
+        return s.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      RANGES.forEach(function (r, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = r.label;
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", function () {
+          activeRange = i;
+          var chips = chipsEl.children;
+          for (var j = 0; j < chips.length; j++) {
+            chips[j].setAttribute("aria-pressed", j === i ? "true" : "false");
+          }
+          render();
+        });
+        chipsEl.appendChild(b);
+      });
+
+      var COPY_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var CHECK_ICON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+      function render() {
+        var kw = qEl.value.trim();
+        var range = RANGES[activeRange];
+        clearEl.className = kw ? "show" : "";
+
+        var matched = ITEMS.filter(function (it) {
+          return it.price >= range.min && it.price <= range.max &&
+            (!kw || it.name.indexOf(kw) !== -1);
+        });
+
+        if (!kw && activeRange === 0) {
+          countEl.innerHTML = "共 <b>" + fmt(ITEMS.length) + "</b> 項可兌換道具，依價格由低到高排列";
+        } else {
+          countEl.innerHTML = "找到 <b>" + fmt(matched.length) + "</b> 項" +
+            (kw ? "（關鍵字「" + esc(kw) + "」）" : "") +
+            (activeRange ? "（" + RANGES[activeRange].label + "）" : "");
+        }
+
+        if (!matched.length) {
+          resultsEl.innerHTML = '<div class="empty">找不到符合的道具。<br>請確認名稱是否正確，或<b>清除搜尋</b>查看完整清單。</div>';
+          return;
+        }
+
+        var html = "";
+        var i = 0;
+        while (i < matched.length) {
+          var price = matched[i].price;
+          var group = [];
+          while (i < matched.length && matched[i].price === price) {
+            group.push(matched[i]);
+            i++;
+          }
+          html += '<div class="group"><div class="group-head">' +
+            '<span class="gp">' + fmt(price) + '</span>' +
+            '<span class="gl">額度 · ' + group.length + ' 項</span></div>' +
+            '<div class="items">';
+          group.forEach(function (it) {
+            html += '<div class="item" data-name="' + esc(it.name) + '" data-price="' + it.price + '">' +
+              '<button type="button" class="copy-area" aria-label="複製道具名稱：' + esc(it.name) + '">' +
+              '<span class="name">' + esc(it.name) + '</span>' +
+              '<span class="copy-ic">' + COPY_ICON + '</span></button>' +
+              '<span class="price"><span class="price-label">價格 </span><b>' + fmt(it.price) + '</b></span>' +
+              '<button type="button" class="add-btn" aria-label="加入已選清單：' + esc(it.name) + '">＋ 加入</button></div>';
+          });
+          html += "</div></div>";
+        }
+        resultsEl.innerHTML = html;
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.className = "toast show";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.className = "toast"; }, 2200);
+      }
+
+      function copyText(text, done) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+      function fallbackCopy(text, done) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) { /* clipboard unavailable */ }
+        document.body.removeChild(ta);
+        done();
+      }
+
+      /* ---------- 已選清單（D 自選） ---------- */
+      var cart = {}; /* name -> {name, price, qty} */
+      var selListEl = document.getElementById("sel-list");
+      var selTotalEl = document.getElementById("sel-total");
+      var cartbarEl = document.getElementById("cartbar");
+      var planEl = document.getElementById("f-plan");
+      var planHintEl = document.getElementById("plan-hint");
+      var applyVisible = false;
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          applyVisible = entries[0].isIntersecting;
+          cartbarEl.hidden = cartItems().length === 0 || applyVisible;
+        }, { rootMargin: "-60px 0px" }).observe(document.getElementById("apply"));
+      }
+
+      function cartItems() {
+        return Object.keys(cart).map(function (k) { return cart[k]; });
+      }
+      function cartTotal() {
+        return cartItems().reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
+      }
+      function renderSelected() {
+        var items = cartItems();
+        var total = cartTotal();
+        selTotalEl.textContent = fmt(total);
+        document.getElementById("cart-count").textContent = items.length;
+        document.getElementById("cart-total").textContent = fmt(total);
+        cartbarEl.hidden = items.length === 0 || applyVisible;
+        document.body.classList.toggle("has-cart", items.length > 0);
+        if (!items.length) {
+          selListEl.innerHTML = '<p class="sel-empty">尚未選擇道具。在上方清單點「加入」，道具會出現在這裡，可調整數量。</p>';
+        } else {
+          selListEl.innerHTML = items.map(function (it) {
+            return '<div class="sel-row" data-name="' + esc(it.name) + '">' +
+              '<span class="sel-name">' + esc(it.name) + '<small>價格 ' + fmt(it.price) + ' ／ 個</small></span>' +
+              '<span class="qty-ctl">' +
+              '<button type="button" class="qty-btn" data-act="dec" aria-label="減少數量：' + esc(it.name) + '">−</button>' +
+              '<span class="qty-num">' + it.qty + '</span>' +
+              '<button type="button" class="qty-btn" data-act="inc" aria-label="增加數量：' + esc(it.name) + '">＋</button></span>' +
+              '<span class="sel-sub">' + fmt(it.price * it.qty) + '</span>' +
+              '<button type="button" class="sel-remove" data-act="remove" aria-label="移除：' + esc(it.name) + '">✕</button></div>';
+          }).join("");
+        }
+        updatePlanHint();
+      }
+      function updatePlanHint() {
+        var plan = planEl.value;
+        var n = cartItems().length;
+        document.getElementById("plan-d-note").hidden = plan !== "D 自選";
+        if (plan === "D 自選") {
+          planHintEl.textContent = n
+            ? "送出時會一併送出以上清單（道具名稱 ×數量），總額度 " + fmt(cartTotal()) + "。"
+            : "你選了 D 自選，請先在上方道具清單點「加入」選擇道具。";
+        } else if (plan && n) {
+          planHintEl.textContent = "你選的是 " + plan + "，已選道具清單不會一併送出；如要自選道具請改選 D 自選。";
+        } else {
+          planHintEl.textContent = "選 A／B／C 方案不用選道具；選 D 自選時，已選清單會一併送出。";
+        }
+      }
+      selListEl.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-act]") : null;
+        if (!btn) return;
+        var row = btn.closest(".sel-row");
+        var name = row.getAttribute("data-name");
+        var it = cart[name];
+        if (!it) return;
+        if (btn.getAttribute("data-act") === "inc") it.qty = Math.min(it.qty + 1, 999);
+        if (btn.getAttribute("data-act") === "dec") it.qty -= 1;
+        if (btn.getAttribute("data-act") === "remove" || it.qty < 1) delete cart[name];
+        renderSelected();
+      });
+      planEl.addEventListener("change", function () {
+        document.getElementById("err-plan").className = "err";
+        planEl.removeAttribute("aria-invalid");
+        updatePlanHint();
+      });
+      document.querySelectorAll(".plan-pick").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          planEl.value = btn.getAttribute("data-plan");
+          planEl.dispatchEvent(new Event("change"));
+          document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      resultsEl.addEventListener("click", function (ev) {
+        var row = ev.target.closest ? ev.target.closest(".item") : null;
+        if (!row) return;
+        var name = row.getAttribute("data-name");
+        if (ev.target.closest(".add-btn")) {
+          if (cart[name]) cart[name].qty = Math.min(cart[name].qty + 1, 999);
+          else cart[name] = { name: name, price: Number(row.getAttribute("data-price")), qty: 1 };
+          if (!planEl.value) { planEl.value = "D 自選"; }
+          renderSelected();
+          showToast("已加入：" + name + "（總額度 " + fmt(cartTotal()) + "）");
+          return;
+        }
+        if (ev.target.closest(".copy-area")) {
+          copyText(name, function () {
+            showToast("已複製：" + name);
+            row.classList.add("copied");
+            row.querySelector(".copy-ic").innerHTML = CHECK_ICON;
+            setTimeout(function () {
+              row.classList.remove("copied");
+              var ic = row.querySelector(".copy-ic");
+              if (ic) ic.innerHTML = COPY_ICON;
+            }, 1600);
+          });
+        }
+      });
+
+      /* ---------- 直接送出到 Google 表單 ---------- */
+      var FORM_POST = "https://docs.google.com/forms/d/e/1FAIpQLScRB7gR0EQKskin8yPwzvQHuwYHRDs_CyD0I51aG5vRcOXJjw/formResponse";
+      var ENTRY = {
+        fb: "entry.2007975232",
+        uid: "entry.1752586590",
+        server: "entry.1747605052",
+        char: "entry.1665275030",
+        plan: "entry.1750987681",
+        items: "entry.1081139977",
+        note: "entry.393183949"
+      };
+      var formEl = document.getElementById("apply-form");
+      var successEl = document.getElementById("success");
+
+      function setErr(id, input, bad) {
+        document.getElementById(id).className = bad ? "err show" : "err";
+        if (input) {
+          if (bad) input.setAttribute("aria-invalid", "true");
+          else input.removeAttribute("aria-invalid");
+        }
+        return !bad;
+      }
+      ["f-fb", "f-uid", "f-server", "f-char"].forEach(function (id) {
+        var el = document.getElementById(id);
+        el.addEventListener("input", function () {
+          el.removeAttribute("aria-invalid");
+          document.getElementById("err-" + id.slice(2)).className = "err";
+        });
+        el.addEventListener("change", function () {
+          el.removeAttribute("aria-invalid");
+          document.getElementById("err-" + id.slice(2)).className = "err";
+        });
+      });
+
+      formEl.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var fb = document.getElementById("f-fb");
+        var uid = document.getElementById("f-uid");
+        var server = document.getElementById("f-server");
+        var charEl = document.getElementById("f-char");
+        var note = document.getElementById("f-note");
+        var ok = true, firstBad = null;
+        function check(id, input, bad) {
+          if (!setErr(id, input, bad)) { ok = false; if (!firstBad) firstBad = input; }
+        }
+        check("err-fb", fb, !fb.value.trim());
+        check("err-uid", uid, !/^\d+$/.test(uid.value.trim()));
+        check("err-server", server, !server.value);
+        check("err-char", charEl, !charEl.value.trim());
+        check("err-plan", planEl, !planEl.value);
+        var itemsBad = planEl.value === "D 自選" && cartItems().length === 0;
+        setErr("err-items", null, itemsBad);
+        if (itemsBad) { ok = false; if (!firstBad) firstBad = document.getElementById("selected-box"); }
+        if (!ok) {
+          if (firstBad && firstBad.focus) firstBad.focus();
+          else if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        var itemsText = planEl.value === "D 自選"
+          ? cartItems().map(function (it) { return it.name + " ×" + it.qty; }).join("\n")
+          : "";
+        var params = new URLSearchParams();
+        params.append(ENTRY.fb, fb.value.trim());
+        params.append(ENTRY.uid, uid.value.trim());
+        params.append(ENTRY.server, server.value);
+        params.append(ENTRY.char, charEl.value.trim());
+        params.append(ENTRY.plan, planEl.value);
+        if (itemsText) params.append(ENTRY.items, itemsText);
+        if (note.value.trim()) params.append(ENTRY.note, note.value.trim());
+        var submitBtn = document.getElementById("submit-btn");
+        var submitErr = document.getElementById("err-submit");
+        submitErr.className = "err";
+        submitBtn.disabled = true;
+        submitBtn.textContent = "送出中…";
+        fetch(FORM_POST, { method: "POST", mode: "no-cors", body: params })
+          .then(function () {
+            formEl.hidden = true;
+            successEl.hidden = false;
+            successEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          })
+          .catch(function () {
+            submitErr.className = "err show";
+            submitErr.scrollIntoView({ behavior: "smooth", block: "center" });
+          })
+          .then(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "送出申請";
+          });
+      });
+      document.getElementById("again-btn").addEventListener("click", function () {
+        cart = {};
+        formEl.reset();
+        renderSelected();
+        successEl.hidden = true;
+        formEl.hidden = false;
+        document.getElementById("f-fb").focus();
+      });
+
+      qEl.addEventListener("input", render);
+      clearEl.addEventListener("click", function () {
+        qEl.value = "";
+        render();
+        qEl.focus();
+      });
+
+      render();
+      renderSelected();
+    </script>
+  </body>
+</html>
