@@ -344,6 +344,14 @@
         box-shadow: 0 6px 22px rgba(233, 184, 79, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
       }
       .copy-btn:active { transform: translateY(1px); }
+      .fb-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; min-height: 54px; margin-top: 12px; padding: 13px 24px;
+        background: rgba(63, 217, 164, 0.12); border: 1px solid var(--teal);
+        color: #d9f7ea; font-weight: 900; font-size: 17px; letter-spacing: 0.04em;
+        border-radius: 999px; text-decoration: none;
+      }
+      .fb-btn:active { transform: translateY(1px); background: rgba(63, 217, 164, 0.22); }
       .result .copy-status { color: #d9f7ea; font-weight: 700; text-align: center; margin: 12px 0 0; min-height: 1.5em; }
       .cartbar {
         position: fixed; left: 50%; transform: translateX(-50%); z-index: 40;
@@ -400,6 +408,7 @@
         border-top: 1px solid var(--line-soft); padding-top: 36px;
       }
       .footer p { color: var(--muted); font-size: 14.5px; margin: 0 auto 20px; max-width: 32em; }
+      .footer .fb-link { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
       .footer .fine { color: var(--faint); font-size: 12.5px; margin: 22px auto 0; }
 
       .toast {
@@ -612,6 +621,9 @@
               <p class="result-remind">請詳細確實填寫申請，以免申請退回影響派發，敬請配合，謝謝。</p>
               <textarea id="result-text" readonly aria-label="申請文字"></textarea>
               <button type="button" class="copy-btn" id="copy-btn">複製申請文字</button>
+              <a class="fb-btn" href="https://m.me/157226736414" target="_blank" rel="noopener noreferrer">前往粉絲團貼上申請
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
               <p class="copy-status" id="copy-status" aria-live="polite"></p>
             </div>
           </form>
@@ -634,7 +646,7 @@
       </section>
 
       <footer class="footer">
-        <p>於上方填寫申請、在自選道具清單選擇道具後，產生文字複製貼到魔力學堂粉絲團訊息即可。申請時請確認 UID、伺服器與角色名稱（包含特殊符號）填寫正確，且與充值伺服器相同。</p>
+        <p>於上方填寫申請、在自選道具清單選擇道具後，產生文字複製貼到<a class="fb-link" href="https://m.me/157226736414" target="_blank" rel="noopener noreferrer">魔力學堂粉絲團訊息</a>即可。申請時請確認 UID、伺服器與角色名稱（包含特殊符號）填寫正確，且與充值伺服器相同。</p>
         <a class="apply-btn" href="#apply">
           填寫申請
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
