@@ -246,10 +246,31 @@
       .field [aria-invalid="true"] { border-color: #e05d5d; }
       .field .hint { color: var(--faint); font-size: 12.5px; margin: 5px 0 0; }
       .field .plan-d-note { color: var(--gold); font-size: 13.5px; font-weight: 500; margin: 7px 0 0; }
-      .plan-row { display: flex; gap: 12px; align-items: stretch; }
-      .plan-row select { flex: 1; min-width: 0; }
-      .plan-qty { display: flex; align-items: center; gap: 6px; flex: none; }
-      .plan-qty-label { font-weight: 700; font-size: 14.5px; margin-right: 2px; }
+      .plan-list { display: grid; gap: 10px; }
+      .plan-option {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        padding: 12px 14px; background: var(--bg-2);
+        border: 1px solid var(--line); border-radius: 12px;
+      }
+      .plan-option.active { border-color: var(--gold-deep); background: rgba(233, 184, 79, 0.08); }
+      .plan-option-letter {
+        font-family: "Noto Serif TC", serif; font-size: 30px; font-weight: 900;
+        color: var(--gold); line-height: 1; width: 34px; text-align: center; flex: none;
+      }
+      .plan-option-info { flex: 1 1 200px; min-width: 0; }
+      .plan-option-name { font-weight: 700; font-size: 15.5px; }
+      .plan-option-desc { color: var(--muted); font-size: 13px; margin-top: 1px; }
+      .plan-option-quota { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+      .plan-option-quota b { color: var(--gold); }
+      .plan-qty { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+      .plan-summary {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+        margin-top: 12px; padding: 12px 14px;
+        border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(14, 24, 48, 0.55);
+        font-size: 14.5px; color: var(--muted);
+      }
+      .plan-summary .sum-breakdown { font-variant-numeric: tabular-nums; }
+      .plan-summary .sum-total b { color: var(--gold); font-size: 21px; font-variant-numeric: tabular-nums; }
       .plan-qty-btn {
         width: 44px; height: 48px; min-height: 48px; border-radius: 12px;
         border: 1px solid var(--line); background: var(--panel-2);
@@ -356,8 +377,6 @@
       @media (max-width: 620px) {
         .form-grid { grid-template-columns: 1fr; }
         .apply-card { padding: 16px; }
-        .plan-row { flex-direction: column; }
-        .plan-qty { align-self: flex-start; }
         .item .price .price-label { display: none; }
       }
 
@@ -442,7 +461,7 @@
 
       <section aria-labelledby="plans-h">
         <h2 id="plans-h">兌換方案</h2>
-        <p class="section-note">A／B／C 為固定內容方案，D 為自選道具；每份方案扣除對應額度。</p>
+        <p class="section-note">A／B／C 為固定內容方案，D 為自選道具；每份方案扣除對應額度。可混搭多個方案，例如充值 30,000（額度 60,000）可選 A、B、C 各 1 份。</p>
         <div class="plans">
           <article class="plan">
             <div class="plan-head">
@@ -453,7 +472,7 @@
               <li><span>兢兢業業禮包</span><span class="qty">× 3</span></li>
               <li><span>黑曜石精華禮包</span><span class="qty">× 20</span></li>
             </ul>
-            <button type="button" class="plan-pick" data-plan="A 方案">選 A 方案申請</button>
+            <button type="button" class="plan-pick" data-plan="A 方案">加入 A 方案 ＋1</button>
           </article>
           <article class="plan">
             <div class="plan-head">
@@ -464,7 +483,7 @@
               <li><span>狂歡夏日禮包</span><span class="qty">× 2</span></li>
               <li><span>命魂經驗豪華禮包</span><span class="qty">× 6</span></li>
             </ul>
-            <button type="button" class="plan-pick" data-plan="B 方案">選 B 方案申請</button>
+            <button type="button" class="plan-pick" data-plan="B 方案">加入 B 方案 ＋1</button>
           </article>
           <article class="plan">
             <div class="plan-head">
@@ -476,7 +495,7 @@
               <li><span>符文精華</span><span class="qty">× 50</span></li>
               <li><span>無限之塵(1000個)</span><span class="qty">× 4</span></li>
             </ul>
-            <button type="button" class="plan-pick" data-plan="C 方案">選 C 方案申請</button>
+            <button type="button" class="plan-pick" data-plan="C 方案">加入 C 方案 ＋1</button>
           </article>
           <article class="plan custom">
             <div class="plan-head">
@@ -484,7 +503,7 @@
               <div class="plan-quota">自選額度<b>10,000</b></div>
             </div>
             <p class="plan-note">自選下方道具清單，依價格（額度）合計兌換。備註：如當月充值未滿 50,000，獎勵額度減半；達 50,000／100,000 時補回。</p>
-            <button type="button" class="plan-pick" data-plan="D 自選">選 D 自選申請</button>
+            <button type="button" class="plan-pick" data-plan="D 自選">加入 D 自選 ＋1</button>
           </article>
         </div>
       </section>
@@ -553,25 +572,72 @@
                 <p class="err" id="err-char">請填寫角色名稱</p>
               </div>
               <div class="field full">
-                <label for="f-plan">申請方案 <span class="req">*</span></label>
-                <div class="plan-row">
-                  <select id="f-plan">
-                    <option value="">請選擇申請方案</option>
-                    <option value="A 方案">A 方案：兢兢業業禮包 ×3＋黑曜石精華禮包 ×20（扣除額度 20,000）</option>
-                    <option value="B 方案">B 方案：狂歡夏日禮包 ×2＋命魂經驗豪華禮包 ×6（扣除額度 20,000）</option>
-                    <option value="C 方案">C 方案：百舸爭流禮包 ×5＋符文精華 ×50＋無限之塵(1000個) ×4（扣除額度 20,000）</option>
-                    <option value="D 自選">D 自選：自選道具（每份額度 10,000，依已選清單合計）</option>
-                  </select>
-                  <div class="plan-qty" role="group" aria-label="申請數量">
-                    <span class="plan-qty-label" id="plan-qty-label">數量</span>
-                    <button type="button" class="plan-qty-btn" id="plan-qty-dec" aria-label="減少申請數量" disabled>−</button>
-                    <input id="f-plan-qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-labelledby="plan-qty-label" />
-                    <button type="button" class="plan-qty-btn" id="plan-qty-inc" aria-label="增加申請數量">＋</button>
-                    <span class="plan-qty-unit">份</span>
+                <label id="plan-label">申請方案 <span class="req">*</span></label>
+                <p class="hint" style="margin:0 0 10px">可同時選多個方案，各自調整數量。例如充值 30,000，可選 A、B、C 各 1 份。</p>
+                <div class="plan-list" role="group" aria-labelledby="plan-label">
+                  <div class="plan-option" data-plan-option="A 方案">
+                    <div class="plan-option-letter" aria-hidden="true">A</div>
+                    <div class="plan-option-info">
+                      <div class="plan-option-name">A 方案</div>
+                      <div class="plan-option-desc">兢兢業業禮包 ×3＋黑曜石精華禮包 ×20</div>
+                      <div class="plan-option-quota">每份扣除額度 <b>20,000</b></div>
+                    </div>
+                    <div class="plan-qty" role="group" aria-label="A 方案數量">
+                      <button type="button" class="plan-qty-btn" data-plan-dec="A 方案" aria-label="減少 A 方案數量" disabled>−</button>
+                      <input type="number" inputmode="numeric" min="0" step="1" value="0" data-plan-qty="A 方案" aria-label="A 方案數量" />
+                      <button type="button" class="plan-qty-btn" data-plan-inc="A 方案" aria-label="增加 A 方案數量">＋</button>
+                      <span class="plan-qty-unit">份</span>
+                    </div>
+                  </div>
+                  <div class="plan-option" data-plan-option="B 方案">
+                    <div class="plan-option-letter" aria-hidden="true">B</div>
+                    <div class="plan-option-info">
+                      <div class="plan-option-name">B 方案</div>
+                      <div class="plan-option-desc">狂歡夏日禮包 ×2＋命魂經驗豪華禮包 ×6</div>
+                      <div class="plan-option-quota">每份扣除額度 <b>20,000</b></div>
+                    </div>
+                    <div class="plan-qty" role="group" aria-label="B 方案數量">
+                      <button type="button" class="plan-qty-btn" data-plan-dec="B 方案" aria-label="減少 B 方案數量" disabled>−</button>
+                      <input type="number" inputmode="numeric" min="0" step="1" value="0" data-plan-qty="B 方案" aria-label="B 方案數量" />
+                      <button type="button" class="plan-qty-btn" data-plan-inc="B 方案" aria-label="增加 B 方案數量">＋</button>
+                      <span class="plan-qty-unit">份</span>
+                    </div>
+                  </div>
+                  <div class="plan-option" data-plan-option="C 方案">
+                    <div class="plan-option-letter" aria-hidden="true">C</div>
+                    <div class="plan-option-info">
+                      <div class="plan-option-name">C 方案</div>
+                      <div class="plan-option-desc">百舸爭流禮包 ×5＋符文精華 ×50＋無限之塵(1000個) ×4</div>
+                      <div class="plan-option-quota">每份扣除額度 <b>20,000</b></div>
+                    </div>
+                    <div class="plan-qty" role="group" aria-label="C 方案數量">
+                      <button type="button" class="plan-qty-btn" data-plan-dec="C 方案" aria-label="減少 C 方案數量" disabled>−</button>
+                      <input type="number" inputmode="numeric" min="0" step="1" value="0" data-plan-qty="C 方案" aria-label="C 方案數量" />
+                      <button type="button" class="plan-qty-btn" data-plan-inc="C 方案" aria-label="增加 C 方案數量">＋</button>
+                      <span class="plan-qty-unit">份</span>
+                    </div>
+                  </div>
+                  <div class="plan-option" data-plan-option="D 自選">
+                    <div class="plan-option-letter" aria-hidden="true">D</div>
+                    <div class="plan-option-info">
+                      <div class="plan-option-name">D 自選</div>
+                      <div class="plan-option-desc">自選下方道具清單，依已選清單合計</div>
+                      <div class="plan-option-quota">每份自選額度 <b>10,000</b></div>
+                    </div>
+                    <div class="plan-qty" role="group" aria-label="D 自選數量">
+                      <button type="button" class="plan-qty-btn" data-plan-dec="D 自選" aria-label="減少 D 自選數量" disabled>−</button>
+                      <input type="number" inputmode="numeric" min="0" step="1" value="0" data-plan-qty="D 自選" aria-label="D 自選數量" />
+                      <button type="button" class="plan-qty-btn" data-plan-inc="D 自選" aria-label="增加 D 自選數量">＋</button>
+                      <span class="plan-qty-unit">份</span>
+                    </div>
                   </div>
                 </div>
+                <div class="plan-summary" aria-live="polite">
+                  <span class="sum-breakdown" id="plan-breakdown">尚未選擇方案</span>
+                  <span class="sum-total">合計扣除額度 <b id="plan-total">0</b></span>
+                </div>
                 <p class="plan-d-note" id="plan-d-note" hidden>備註：如當月充值未滿 50,000，獎勵額度減半</p>
-                <p class="err" id="err-plan">請選擇申請方案</p>
+                <p class="err" id="err-plan">請至少選擇一個方案（數量至少 1 份）</p>
               </div>
             </div>
 
@@ -582,7 +648,7 @@
               </div>
               <div id="sel-list"></div>
               <p class="plan-hint" id="plan-hint"></p>
-              <p class="err" id="err-items">選 D 自選時，請先在上方道具清單點「加入」選擇道具</p>
+              <p class="err" id="err-items">申請 D 自選時，請先在上方道具清單點「加入」選擇道具</p>
             </div>
 
             <div class="field" style="margin-top:16px">
@@ -745,21 +811,32 @@
       var selListEl = document.getElementById("sel-list");
       var selTotalEl = document.getElementById("sel-total");
       var cartbarEl = document.getElementById("cartbar");
-      var planEl = document.getElementById("f-plan");
       var planHintEl = document.getElementById("plan-hint");
-      var planQtyEl = document.getElementById("f-plan-qty");
-      var planQtyDecEl = document.getElementById("plan-qty-dec");
+      var PLAN_ORDER = ["A 方案", "B 方案", "C 方案", "D 自選"];
       var PLAN_QUOTA = { "A 方案": 20000, "B 方案": 20000, "C 方案": 20000, "D 自選": 10000 };
-      function getPlanQty() {
-        var n = parseInt(planQtyEl.value, 10);
-        if (isNaN(n) || n < 1) return 1;
+      function planQtyInput(plan) {
+        return document.querySelector('[data-plan-qty="' + plan + '"]');
+      }
+      function getPlanQty(plan) {
+        var n = parseInt(planQtyInput(plan).value, 10);
+        if (isNaN(n) || n < 0) return 0;
         return Math.min(n, 999);
       }
-      function setPlanQty(n) {
-        planQtyEl.value = Math.max(1, Math.min(Math.floor(n) || 1, 999));
+      function setPlanQty(plan, n) {
+        planQtyInput(plan).value = Math.max(0, Math.min(Math.floor(n) || 0, 999));
         var resultBox = document.getElementById("result");
         if (resultBox) resultBox.hidden = true;
+        document.getElementById("err-plan").className = "err";
+        PLAN_ORDER.forEach(function (p) { planQtyInput(p).removeAttribute("aria-invalid"); });
         updatePlanHint();
+      }
+      function selectedPlans() {
+        return PLAN_ORDER.map(function (plan) {
+          return { plan: plan, qty: getPlanQty(plan), quota: PLAN_QUOTA[plan] };
+        }).filter(function (p) { return p.qty > 0; });
+      }
+      function totalDeduction() {
+        return selectedPlans().reduce(function (sum, p) { return sum + p.qty * p.quota; }, 0);
       }
       var applyVisible = false;
       if ("IntersectionObserver" in window) {
@@ -802,37 +879,46 @@
         updatePlanHint();
       }
       function updatePlanHint() {
-        var plan = planEl.value;
-        var qty = getPlanQty();
+        var sel = selectedPlans();
+        var dQty = getPlanQty("D 自選");
         var n = cartItems().length;
         var total = cartTotal();
-        planQtyDecEl.disabled = qty <= 1;
+        PLAN_ORDER.forEach(function (plan) {
+          var qty = getPlanQty(plan);
+          document.querySelector('[data-plan-dec="' + plan + '"]').disabled = qty <= 0;
+          document.querySelector('[data-plan-option="' + plan + '"]').classList.toggle("active", qty > 0);
+        });
+        document.getElementById("plan-breakdown").textContent = sel.length
+          ? sel.map(function (p) { return p.plan + " ×" + p.qty; }).join("、")
+          : "尚未選擇方案";
+        document.getElementById("plan-total").textContent = fmt(totalDeduction());
         var noteEl = document.getElementById("plan-d-note");
-        noteEl.hidden = !plan;
-        if (plan === "D 自選") {
-          noteEl.textContent = "D 自選每份額度 " + fmt(PLAN_QUOTA[plan]) + "，申請 ×" + qty + " 自選額度共 " + fmt(PLAN_QUOTA[plan] * qty) +
+        noteEl.hidden = dQty <= 0;
+        if (dQty > 0) {
+          noteEl.textContent = "D 自選每份額度 " + fmt(PLAN_QUOTA["D 自選"]) + "，申請 ×" + dQty +
+            " 自選額度共 " + fmt(PLAN_QUOTA["D 自選"] * dQty) +
             "。備註：如當月充值未滿 50,000，獎勵額度減半";
-        } else if (plan) {
-          noteEl.textContent = plan + "每份扣除額度 " + fmt(PLAN_QUOTA[plan]) + "，申請 ×" + qty + " 共扣除 " + fmt(PLAN_QUOTA[plan] * qty) + "。";
         }
         planHintEl.className = "plan-hint";
-        if (plan === "D 自選") {
-          var quota = 10000 * qty;
+        if (dQty > 0) {
+          var quota = PLAN_QUOTA["D 自選"] * dQty;
           if (!n) {
-            planHintEl.textContent = "你選了 D 自選 ×" + qty + "（自選額度 " + fmt(quota) +
+            planHintEl.textContent = "你選了 D 自選 ×" + dQty + "（自選額度 " + fmt(quota) +
               "），請先在上方道具清單點「加入」選擇道具。";
           } else if (total > quota) {
             planHintEl.className = "plan-hint over";
-            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "，已超過自選額度 " + fmt(quota) +
-              "（超額 " + fmt(total - quota) + "），請減少道具或增加申請份數。";
+            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "，已超過 D 自選額度 " + fmt(quota) +
+              "（超額 " + fmt(total - quota) + "），請減少道具或增加 D 自選份數。";
           } else {
-            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "／自選額度 " + fmt(quota) +
+            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "／D 自選額度 " + fmt(quota) +
               "，尚可選 " + fmt(quota - total) + "。產生申請文字時會列出以上清單（道具名稱 ×數量）。";
           }
-        } else if (plan && n) {
-          planHintEl.textContent = "你選的是 " + plan + " ×" + qty + "，已選道具清單不會列入申請文字；如要自選道具請改選 D 自選。";
+        } else if (n) {
+          planHintEl.textContent = "已選道具清單不會列入申請文字；如要自選道具，請把 D 自選數量增加至 1 份以上。";
+        } else if (sel.length) {
+          planHintEl.textContent = "A／B／C 方案不用選道具；如要自選道具，再增加 D 自選數量。";
         } else {
-          planHintEl.textContent = "選 A／B／C 方案不用選道具；選 D 自選時，已選清單會列入申請文字。";
+          planHintEl.textContent = "請至少選擇一個方案；A／B／C 不用選道具，D 自選時已選清單會列入申請文字。";
         }
       }
       selListEl.addEventListener("click", function (ev) {
@@ -847,25 +933,26 @@
         if (btn.getAttribute("data-act") === "remove" || it.qty < 1) delete cart[name];
         renderSelected();
       });
-      planEl.addEventListener("change", function () {
-        document.getElementById("err-plan").className = "err";
-        planEl.removeAttribute("aria-invalid");
-        updatePlanHint();
+      PLAN_ORDER.forEach(function (plan) {
+        document.querySelector('[data-plan-inc="' + plan + '"]').addEventListener("click", function () {
+          setPlanQty(plan, getPlanQty(plan) + 1);
+        });
+        document.querySelector('[data-plan-dec="' + plan + '"]').addEventListener("click", function () {
+          setPlanQty(plan, getPlanQty(plan) - 1);
+        });
+        var input = planQtyInput(plan);
+        input.addEventListener("input", function () {
+          document.getElementById("err-plan").className = "err";
+          updatePlanHint();
+        });
+        input.addEventListener("change", function () { setPlanQty(plan, getPlanQty(plan)); });
+        input.addEventListener("blur", function () { setPlanQty(plan, getPlanQty(plan)); });
       });
-      document.getElementById("plan-qty-inc").addEventListener("click", function () {
-        setPlanQty(getPlanQty() + 1);
-      });
-      planQtyDecEl.addEventListener("click", function () {
-        setPlanQty(getPlanQty() - 1);
-      });
-      planQtyEl.addEventListener("input", updatePlanHint);
-      planQtyEl.addEventListener("change", function () { setPlanQty(getPlanQty()); });
-      planQtyEl.addEventListener("blur", function () { setPlanQty(getPlanQty()); });
       document.querySelectorAll(".plan-pick").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          planEl.value = btn.getAttribute("data-plan");
-          planQtyEl.value = 1;
-          planEl.dispatchEvent(new Event("change"));
+          var plan = btn.getAttribute("data-plan");
+          setPlanQty(plan, getPlanQty(plan) + 1);
+          showToast(plan + " ×" + getPlanQty(plan) + "，合計扣除額度 " + fmt(totalDeduction()));
           document.getElementById("apply").scrollIntoView({ behavior: "smooth" });
         });
       });
@@ -877,7 +964,7 @@
         if (ev.target.closest(".add-btn")) {
           if (cart[name]) cart[name].qty = Math.min(cart[name].qty + 1, 999);
           else cart[name] = { name: name, price: Number(row.getAttribute("data-price")), qty: 1 };
-          if (!planEl.value) { planEl.value = "D 自選"; }
+          if (getPlanQty("D 自選") <= 0) { setPlanQty("D 自選", 1); }
           renderSelected();
           showToast("已加入：" + name + "（總額度 " + fmt(cartTotal()) + "）");
           return;
@@ -944,8 +1031,9 @@
         check("err-uid", uid, !/^\d+$/.test(uid.value.trim()));
         check("err-server", server, !server.value);
         check("err-char", charEl, !charEl.value.trim());
-        check("err-plan", planEl, !planEl.value);
-        var itemsBad = planEl.value === "D 自選" && cartItems().length === 0;
+        var selPlans = selectedPlans();
+        check("err-plan", planQtyInput("A 方案"), selPlans.length === 0);
+        var itemsBad = getPlanQty("D 自選") > 0 && cartItems().length === 0;
         setErr("err-items", null, itemsBad);
         if (itemsBad) { ok = false; if (!firstBad) firstBad = document.getElementById("selected-box"); }
         if (!ok) {
@@ -954,8 +1042,7 @@
           return;
         }
 
-        var planQty = getPlanQty();
-        planQtyEl.value = planQty;
+        PLAN_ORDER.forEach(function (plan) { planQtyInput(plan).value = getPlanQty(plan); });
         updatePlanHint();
         var lines = [
           "【額外獎勵申請】",
@@ -963,19 +1050,27 @@
           "UID：" + uid.value.trim(),
           "伺服器：" + server.value,
           "角色名稱：" + charEl.value.trim(),
-          "申請方案：" + planEl.value + " ×" + planQty
+          "申請方案：" + selPlans.map(function (p) { return p.plan + " ×" + p.qty; }).join("、")
         ];
-        if (planEl.value === "D 自選") {
+        var contentParts = [];
+        selPlans.forEach(function (p) {
+          if (PLAN_CONTENT[p.plan]) {
+            PLAN_CONTENT[p.plan].forEach(function (pair) {
+              contentParts.push(pair[0] + " ×" + pair[1] * p.qty);
+            });
+          }
+        });
+        if (contentParts.length) {
+          lines.push("方案內容：" + contentParts.join("、"));
+        }
+        if (getPlanQty("D 自選") > 0) {
           lines.push("自選道具：");
           cartItems().forEach(function (it) {
             lines.push(it.name + " ×" + it.qty);
           });
           lines.push("總額度：" + cartTotal());
-        } else if (PLAN_CONTENT[planEl.value]) {
-          lines.push("方案內容：" + PLAN_CONTENT[planEl.value].map(function (pair) {
-            return pair[0] + " ×" + pair[1] * planQty;
-          }).join("、"));
         }
+        lines.push("合計扣除額度：" + totalDeduction());
         if (note.value.trim()) {
           lines.push("備註：" + note.value.trim().replace(/\s*\r?\n\s*/g, " "));
         }
