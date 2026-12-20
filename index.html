@@ -207,6 +207,27 @@
         border-radius: var(--radius); padding: 18px;
       }
       .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .remember-note { color: var(--faint); font-size: 12.5px; margin: 0 0 14px; }
+      .saved-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 14px; padding: 10px 12px;
+        border: 1px solid var(--line-soft); border-radius: 12px;
+        background: rgba(233, 184, 79, 0.06);
+      }
+      .saved-bar label { font-weight: 700; font-size: 14px; color: var(--gold); flex: none; }
+      .saved-bar select {
+        flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 9px 10px;
+        background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px;
+        color: var(--text); font-size: 15px; outline: none;
+      }
+      .saved-bar select:focus { border-color: var(--gold-deep); }
+      .saved-delete {
+        flex: none; min-height: 44px; padding: 9px 14px; border-radius: 10px;
+        border: 1px solid var(--line); background: var(--panel-2);
+        color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer;
+      }
+      .saved-delete:active { border-color: #e05d5d; color: #ff9a9a; }
+      .saved-delete:disabled { opacity: 0.4; cursor: default; }
       .field label { display: block; font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
       .field .req { color: var(--gold); }
       .field input, .field select, .field textarea {
@@ -488,6 +509,14 @@
         <p class="section-note">填好後按「產生申請文字」，複製產生的文字貼到魔力學堂粉絲團訊息。我們核對 UID 與充值紀錄，確認無誤後派發至角色。</p>
         <div class="apply-card">
           <form id="apply-form" novalidate>
+            <p class="remember-note">產生申請文字時，會記住 FB 名稱、UID、伺服器與角色名稱，下次開啟自動帶入，不用重填。資料只存在你的瀏覽器，不會上傳；方案與道具不記。</p>
+            <div class="saved-bar" id="saved-bar" hidden>
+              <label for="saved-select">已記住的 UID</label>
+              <select id="saved-select" aria-label="選擇已記住的 UID 切換帶入資料">
+                <option value="">選擇 UID 切換資料</option>
+              </select>
+              <button type="button" class="saved-delete" id="saved-delete" disabled>刪除此筆</button>
+            </div>
             <div class="form-grid">
               <div class="field">
                 <label for="f-fb">FB 名稱 <span class="req">*</span></label>
@@ -496,8 +525,9 @@
               </div>
               <div class="field">
                 <label for="f-uid">UID <span class="req">*</span></label>
-                <input id="f-uid" type="text" inputmode="numeric" autocomplete="off" placeholder="例：12345678" />
-                <p class="hint">請填遊戲帳號 UID（數字）</p>
+                <input id="f-uid" type="text" inputmode="numeric" autocomplete="off" placeholder="例：12345678" list="saved-uids" />
+                <datalist id="saved-uids"></datalist>
+                <p class="hint">請填遊戲帳號 UID（數字）；已記住的 UID 可下拉選擇切換</p>
                 <p class="err" id="err-uid">請填寫 UID（數字）</p>
               </div>
               <div class="field">
@@ -978,6 +1008,131 @@
         }
       });
 
+      /* ---------- 記住申請資料（本機瀏覽器，以 UID 分筆） ---------- */
+      var PROFILE_KEY = "mc-reward-profiles-v1";
+      var PROFILE_MAX = 20;
+      var savedBarEl = document.getElementById("saved-bar");
+      var savedSelectEl = document.getElementById("saved-select");
+      var savedDeleteEl = document.getElementById("saved-delete");
+      var savedUidsEl = document.getElementById("saved-uids");
+
+      function loadProfiles() {
+        try {
+          var raw = window.localStorage.getItem(PROFILE_KEY);
+          if (!raw) return { lastUid: null, profiles: {} };
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== "object" || !data.profiles || typeof data.profiles !== "object") {
+            return { lastUid: null, profiles: {} };
+          }
+          return data;
+        } catch (e) {
+          return { lastUid: null, profiles: {} };
+        }
+      }
+      function storeProfiles(data) {
+        try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(data)); } catch (e) { /* 本機儲存不可用時略過 */ }
+      }
+      function sortedProfiles(data) {
+        return Object.keys(data.profiles).map(function (k) { return data.profiles[k]; })
+          .filter(function (p) { return p && p.uid; })
+          .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+      }
+      function renderSaved() {
+        var data = loadProfiles();
+        var list = sortedProfiles(data);
+        savedBarEl.hidden = list.length === 0;
+        var currentUid = document.getElementById("f-uid").value.trim();
+        savedSelectEl.innerHTML = '<option value="">選擇 UID 切換資料</option>' + list.map(function (p) {
+          var label = "UID " + p.uid + (p.char ? " · " + p.char : "") + (p.server ? "（" + p.server + "）" : "");
+          return '<option value="' + esc(p.uid) + '">' + esc(label) + "</option>";
+        }).join("");
+        savedSelectEl.value = data.profiles[currentUid] ? currentUid : "";
+        savedUidsEl.innerHTML = list.map(function (p) {
+          var label = (p.char || "") + (p.server ? "（" + p.server + "）" : "");
+          return '<option value="' + esc(p.uid) + '"' + (label ? ' label="' + esc(label) + '"' : "") + "></option>";
+        }).join("");
+        updateSavedDelete();
+      }
+      function updateSavedDelete() {
+        var data = loadProfiles();
+        var currentUid = document.getElementById("f-uid").value.trim();
+        var target = savedSelectEl.value || (data.profiles[currentUid] ? currentUid : "");
+        savedDeleteEl.disabled = !target;
+        savedDeleteEl.textContent = target ? "刪除 UID " + target : "刪除此筆";
+      }
+      function applyProfile(p) {
+        if (!p) return;
+        document.getElementById("f-fb").value = p.fb || "";
+        document.getElementById("f-uid").value = p.uid || "";
+        var serverEl = document.getElementById("f-server");
+        serverEl.value = p.server || "";
+        if (serverEl.value !== (p.server || "")) serverEl.value = "";
+        document.getElementById("f-char").value = p.char || "";
+        ["fb", "uid", "server", "char"].forEach(function (k) {
+          document.getElementById("err-" + k).className = "err";
+          document.getElementById("f-" + k).removeAttribute("aria-invalid");
+        });
+        var resultBox = document.getElementById("result");
+        if (resultBox) resultBox.hidden = true;
+        renderSaved();
+      }
+      function rememberProfile(fb, uid, server, charName) {
+        var data = loadProfiles();
+        data.profiles[uid] = { fb: fb, uid: uid, server: server, char: charName, updatedAt: Date.now() };
+        data.lastUid = uid;
+        var list = sortedProfiles(data);
+        list.slice(PROFILE_MAX).forEach(function (p) { delete data.profiles[p.uid]; });
+        storeProfiles(data);
+        renderSaved();
+      }
+      savedSelectEl.addEventListener("change", function () {
+        var data = loadProfiles();
+        var p = data.profiles[savedSelectEl.value];
+        if (p) {
+          applyProfile(p);
+          showToast("已帶入 UID " + p.uid + " 的資料");
+        } else {
+          updateSavedDelete();
+        }
+      });
+      savedDeleteEl.addEventListener("click", function () {
+        var data = loadProfiles();
+        var currentUid = document.getElementById("f-uid").value.trim();
+        var target = savedSelectEl.value || (data.profiles[currentUid] ? currentUid : "");
+        if (!target || !data.profiles[target]) return;
+        delete data.profiles[target];
+        if (data.lastUid === target) {
+          var rest = sortedProfiles(data);
+          data.lastUid = rest.length ? rest[0].uid : null;
+        }
+        storeProfiles(data);
+        renderSaved();
+        showToast("已刪除記住的 UID " + target);
+      });
+      document.getElementById("f-uid").addEventListener("input", function () {
+        var data = loadProfiles();
+        var v = this.value.trim();
+        savedSelectEl.value = data.profiles[v] ? v : "";
+        updateSavedDelete();
+      });
+      document.getElementById("f-uid").addEventListener("change", function () {
+        /* 從 UID 下拉選到已記住的 UID（或打完完整 UID）時，帶入該筆資料 */
+        var data = loadProfiles();
+        var p = data.profiles[this.value.trim()];
+        if (p && (document.getElementById("f-char").value !== (p.char || "") ||
+                  document.getElementById("f-server").value !== (p.server || "") ||
+                  document.getElementById("f-fb").value !== (p.fb || ""))) {
+          applyProfile(p);
+          showToast("已帶入 UID " + p.uid + " 的資料");
+        }
+      });
+      function initProfiles() {
+        var data = loadProfiles();
+        var p = (data.lastUid && data.profiles[data.lastUid]) || sortedProfiles(data)[0];
+        if (p) applyProfile(p);
+        else renderSaved();
+      }
+
       /* ---------- 產生申請文字（複製貼到粉絲團） ---------- */
       var PLAN_CONTENT = {
         "A 方案": [["兢兢業業禮包", 3], ["黑曜石精華禮包", 20]],
@@ -1070,6 +1225,7 @@
           lines.push("備註：" + note.value.trim().replace(/\s*\r?\n\s*/g, " "));
         }
         resultTextEl.value = lines.join("\n");
+        rememberProfile(fb.value.trim(), uid.value.trim(), server.value, charEl.value.trim());
         copyStatusEl.textContent = "";
         resultEl.hidden = false;
         resultEl.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1091,6 +1247,7 @@
 
       render();
       renderSelected();
+      initProfiles();
     </script>
   </body>
 </html>
