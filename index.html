@@ -260,7 +260,17 @@
       .field .plan-qty input::-webkit-outer-spin-button,
       .field .plan-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
       .plan-qty-unit { color: var(--muted); font-size: 14.5px; }
-      .plan-hint.over { color: #ff9a9a; font-weight: 700; }
+      .plan-d-toggle {
+        display: inline-flex; align-items: center; gap: 9px; flex: none; margin-left: auto;
+        min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+        border: 1px solid var(--line); background: var(--panel-2);
+        font-weight: 700; font-size: 15px; color: var(--muted); user-select: none;
+      }
+      .plan-d-toggle input {
+        width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; flex: none;
+        accent-color: var(--gold); cursor: pointer;
+      }
+      .plan-option.active .plan-d-toggle { border-color: var(--gold-deep); color: var(--gold); }
       .err { display: none; color: #ff9a9a; font-size: 13px; margin: 5px 0 0; }
       .err.show { display: block; }
       .field.full { grid-column: 1 / -1; }
@@ -275,10 +285,10 @@
       .selected-head .total b { color: var(--gold); font-size: 19px; font-variant-numeric: tabular-nums; }
       .sel-empty { color: var(--faint); font-size: 14px; margin: 10px 0 2px; }
       .sel-row {
-        display: flex; align-items: center; gap: 10px;
+        display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
         padding: 9px 0; border-top: 1px solid var(--line-soft); font-size: 15px;
       }
-      .sel-row .sel-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .sel-row .sel-name { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
       .sel-row .sel-name small { display: block; color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
       .qty-ctl { display: flex; align-items: center; gap: 6px; flex: none; }
       .qty-btn {
@@ -287,6 +297,16 @@
         color: var(--text); font-size: 17px; cursor: pointer; line-height: 1;
       }
       .qty-num { min-width: 28px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .qty-input {
+        width: 58px; min-height: 40px; padding: 6px 4px; text-align: center;
+        background: #f5f8ff; color: #0a1120;
+        border: 2px solid var(--gold); border-radius: 10px;
+        font-weight: 900; font-size: 16px; font-variant-numeric: tabular-nums; outline: none;
+        -moz-appearance: textfield; appearance: textfield;
+      }
+      .qty-input:focus { border-color: var(--gold-deep); box-shadow: 0 0 0 3px rgba(233, 184, 79, 0.35); }
+      .qty-input::-webkit-outer-spin-button,
+      .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
       .sel-sub { flex: none; min-width: 58px; text-align: right; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
       .sel-remove {
         flex: none; width: 34px; height: 34px; min-height: 34px; border-radius: 50%;
@@ -447,7 +467,7 @@
           </div>
         </div>
         <ul class="rules-notes">
-          <li><b>D 自選額度減半：</b>當月充值未滿 50,000 時，D 自選額度減半（10,000）；當月充值達 50,000／100,000 時，扣住的額度將補回。</li>
+          <li><b>D 自選額度減半：</b>當月充值未滿 50,000 時，D 自選額度減半；當月充值達 50,000／100,000 時，扣住的額度將補回。</li>
           <li><b>核對後派發：</b>將申請文字貼到粉絲團後，我們將核對 UID 與充值紀錄，確認無誤後派發至角色。</li>
           <li><b>伺服器須一致：</b>申請的伺服器與角色，須與充值伺服器相同。</li>
           <li><b>請詳細確實填寫申請，以免申請退回影響派發，敬請配合，謝謝。</b></li>
@@ -551,15 +571,12 @@
                     <div class="plan-option-letter" aria-hidden="true">D</div>
                     <div class="plan-option-info">
                       <div class="plan-option-name">D 自選</div>
-                      <div class="plan-option-desc">自選下方道具清單，依已選清單合計</div>
-                      <div class="plan-option-quota">每份自選額度 <b>10,000</b></div>
+                      <div class="plan-option-desc">勾選啟用後，到下方自選道具清單點「加入」選擇道具（加入道具會自動啟用）</div>
                     </div>
-                    <div class="plan-qty" role="group" aria-label="D 自選數量">
-                      <button type="button" class="plan-qty-btn" data-plan-dec="D 自選" aria-label="減少 D 自選數量" disabled>−</button>
-                      <input type="number" inputmode="numeric" min="0" step="1" value="0" data-plan-qty="D 自選" aria-label="D 自選數量" />
-                      <button type="button" class="plan-qty-btn" data-plan-inc="D 自選" aria-label="增加 D 自選數量">＋</button>
-                      <span class="plan-qty-unit">份</span>
-                    </div>
+                    <label class="plan-d-toggle">
+                      <input type="checkbox" id="f-plan-d" aria-label="啟用 D 自選" />
+                      啟用自選
+                    </label>
                   </div>
                 </div>
                 <div class="plan-summary" aria-live="polite">
@@ -567,7 +584,7 @@
                   <span class="sum-total">合計扣除額度 <b id="plan-total">0</b></span>
                 </div>
                 <p class="plan-d-note" id="plan-d-note" hidden>備註：如當月充值未滿 50,000，獎勵額度減半</p>
-                <p class="err" id="err-plan">請至少選擇一個方案（數量至少 1 份）</p>
+                <p class="err" id="err-plan">請至少選擇一個方案</p>
               </div>
             </div>
 
@@ -579,7 +596,7 @@
               <div id="sel-list"></div>
               <a class="goto-items" href="#items">查詢自選道具 ↓</a>
               <p class="plan-hint" id="plan-hint"></p>
-              <p class="err" id="err-items">申請 D 自選時，請先在下方查詢區點「加入」選擇道具</p>
+              <p class="err" id="err-items">申請 D 自選時，請先在下方自選道具清單點「加入」選擇道具</p>
             </div>
 
             <div class="field" style="margin-top:16px">
@@ -603,7 +620,7 @@
 
       <section id="items" aria-labelledby="items-h">
         <h2 id="items-h">2．自選道具清單</h2>
-        <p class="section-note">D 自選每份額度 10,000，下方道具價格即兌換所需額度，依額度區間收合，點區間展開（一次顯示一個區間）；點道具名稱可複製，點「加入」放進上方已選清單。</p>
+        <p class="section-note">下方道具價格即兌換所需額度，依額度區間收合，點區間展開（一次顯示一個區間）；點道具名稱可複製，點「加入」放進上方已選清單。</p>
 
         <div class="searchbar">
           <div class="search-row">
@@ -740,8 +757,19 @@
       var selTotalEl = document.getElementById("sel-total");
       var cartbarEl = document.getElementById("cartbar");
       var planHintEl = document.getElementById("plan-hint");
-      var PLAN_ORDER = ["A 方案", "B 方案", "C 方案", "D 自選"];
-      var PLAN_QUOTA = { "A 方案": 20000, "B 方案": 20000, "C 方案": 20000, "D 自選": 10000 };
+      var PLAN_ORDER = ["A 方案", "B 方案", "C 方案"]; /* 有份數的方案；D 自選改勾選啟用，不顯示份數與額度 */
+      var PLAN_QUOTA = { "A 方案": 20000, "B 方案": 20000, "C 方案": 20000 };
+      var dEnabled = false; /* D 自選是否啟用；加入道具自動啟用 */
+      var dToggleEl = document.getElementById("f-plan-d");
+      function setDEnabled(on) {
+        dEnabled = !!on;
+        dToggleEl.checked = dEnabled;
+        var resultBox = document.getElementById("result");
+        if (resultBox) resultBox.hidden = true;
+        document.getElementById("err-plan").className = "err";
+        if (!dEnabled || cartItems().length) document.getElementById("err-items").className = "err";
+        updatePlanHint();
+      }
       function planQtyInput(plan) {
         return document.querySelector('[data-plan-qty="' + plan + '"]');
       }
@@ -759,12 +787,18 @@
         updatePlanHint();
       }
       function selectedPlans() {
-        return PLAN_ORDER.map(function (plan) {
+        var list = PLAN_ORDER.map(function (plan) {
           return { plan: plan, qty: getPlanQty(plan), quota: PLAN_QUOTA[plan] };
         }).filter(function (p) { return p.qty > 0; });
+        if (dEnabled) list.push({ plan: "D 自選", qty: null, quota: null });
+        return list;
       }
       function totalDeduction() {
-        return selectedPlans().reduce(function (sum, p) { return sum + p.qty * p.quota; }, 0);
+        /* 合計扣除額度＝A/B/C 份數額度＋自選道具總額 */
+        var abc = PLAN_ORDER.reduce(function (sum, plan) {
+          return sum + getPlanQty(plan) * PLAN_QUOTA[plan];
+        }, 0);
+        return abc + (dEnabled ? cartTotal() : 0);
       }
       var applyVisible = false;
       if ("IntersectionObserver" in window) {
@@ -791,14 +825,14 @@
         cartbarEl.hidden = items.length === 0 || applyVisible;
         document.body.classList.toggle("has-cart", items.length > 0);
         if (!items.length) {
-          selListEl.innerHTML = '<p class="sel-empty">尚未選擇道具。在下方查詢區點「加入」，道具會出現在這裡，可調整數量。</p>';
+          selListEl.innerHTML = '<p class="sel-empty">尚未選擇道具。在下方自選道具清單點「加入」，道具會出現在這裡，數量可直接點入編輯。</p>';
         } else {
           selListEl.innerHTML = items.map(function (it) {
             return '<div class="sel-row" data-name="' + esc(it.name) + '">' +
               '<span class="sel-name">' + esc(it.name) + '<small>價格 ' + fmt(it.price) + ' ／ 個</small></span>' +
               '<span class="qty-ctl">' +
               '<button type="button" class="qty-btn" data-act="dec" aria-label="減少數量：' + esc(it.name) + '">−</button>' +
-              '<span class="qty-num">' + it.qty + '</span>' +
+              '<input type="number" class="qty-input" data-qty-input inputmode="numeric" min="0" step="1" value="' + it.qty + '" aria-label="數量（可直接編輯）：' + esc(it.name) + '" />' +
               '<button type="button" class="qty-btn" data-act="inc" aria-label="增加數量：' + esc(it.name) + '">＋</button></span>' +
               '<span class="sel-sub">' + fmt(it.price * it.qty) + '</span>' +
               '<button type="button" class="sel-remove" data-act="remove" aria-label="移除：' + esc(it.name) + '">✕</button></div>';
@@ -808,7 +842,6 @@
       }
       function updatePlanHint() {
         var sel = selectedPlans();
-        var dQty = getPlanQty("D 自選");
         var n = cartItems().length;
         var total = cartTotal();
         PLAN_ORDER.forEach(function (plan) {
@@ -816,35 +849,24 @@
           document.querySelector('[data-plan-dec="' + plan + '"]').disabled = qty <= 0;
           document.querySelector('[data-plan-option="' + plan + '"]').classList.toggle("active", qty > 0);
         });
+        document.querySelector('[data-plan-option="D 自選"]').classList.toggle("active", dEnabled);
         document.getElementById("plan-breakdown").textContent = sel.length
-          ? sel.map(function (p) { return p.plan + " ×" + p.qty; }).join("、")
+          ? sel.map(function (p) { return p.qty ? p.plan + " ×" + p.qty : p.plan; }).join("、")
           : "尚未選擇方案";
         document.getElementById("plan-total").textContent = fmt(totalDeduction());
         var noteEl = document.getElementById("plan-d-note");
-        noteEl.hidden = dQty <= 0;
-        if (dQty > 0) {
-          noteEl.textContent = "D 自選每份額度 " + fmt(PLAN_QUOTA["D 自選"]) + "，申請 ×" + dQty +
-            " 自選額度共 " + fmt(PLAN_QUOTA["D 自選"] * dQty) +
-            "。備註：如當月充值未滿 50,000，獎勵額度減半";
-        }
+        noteEl.hidden = !dEnabled;
+        noteEl.textContent = "備註：如當月充值未滿 50,000，獎勵額度減半";
         planHintEl.className = "plan-hint";
-        if (dQty > 0) {
-          var quota = PLAN_QUOTA["D 自選"] * dQty;
-          if (!n) {
-            planHintEl.textContent = "你選了 D 自選 ×" + dQty + "（自選額度 " + fmt(quota) +
-              "），請先在下方查詢區點「加入」選擇道具。";
-          } else if (total > quota) {
-            planHintEl.className = "plan-hint over";
-            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "，已超過 D 自選額度 " + fmt(quota) +
-              "（超額 " + fmt(total - quota) + "），請減少道具或增加 D 自選份數。";
-          } else {
-            planHintEl.textContent = "已選道具總額度 " + fmt(total) + "／D 自選額度 " + fmt(quota) +
-              "，尚可選 " + fmt(quota - total) + "。產生申請文字時會列出以上清單（道具名稱 ×數量）。";
-          }
+        if (dEnabled && !n) {
+          planHintEl.textContent = "你已啟用 D 自選，請先在下方自選道具清單點「加入」選擇道具。";
+        } else if (dEnabled) {
+          planHintEl.textContent = "已選道具總額度 " + fmt(total) +
+            "。數量可直接點反白欄位編輯；產生申請文字時會列出以上清單（道具名稱 ×數量）。";
         } else if (n) {
-          planHintEl.textContent = "已選道具清單不會列入申請文字；如要自選道具，請把 D 自選數量增加至 1 份以上。";
+          planHintEl.textContent = "已選道具清單不會列入申請文字；如要自選道具，請勾選上方 D 自選「啟用自選」。";
         } else if (sel.length) {
-          planHintEl.textContent = "A／B／C 方案不用選道具；如要自選道具，再增加 D 自選數量。";
+          planHintEl.textContent = "A／B／C 方案不用選道具；如要自選道具，勾選 D 自選後到下方清單加入。";
         } else {
           planHintEl.textContent = "請至少選擇一個方案；A／B／C 不用選道具，D 自選時已選清單會列入申請文字。";
         }
@@ -861,6 +883,40 @@
         if (btn.getAttribute("data-act") === "remove" || it.qty < 1) delete cart[name];
         renderSelected();
       });
+      /* 已選道具數量直接編輯：點入全選，打字即時更新合計（不重繪，避免失去焦點） */
+      selListEl.addEventListener("focusin", function (ev) {
+        if (ev.target.hasAttribute && ev.target.hasAttribute("data-qty-input")) ev.target.select();
+      });
+      selListEl.addEventListener("input", function (ev) {
+        if (!ev.target.hasAttribute || !ev.target.hasAttribute("data-qty-input")) return;
+        var row = ev.target.closest(".sel-row");
+        var it = cart[row.getAttribute("data-name")];
+        if (!it) return;
+        var n = parseInt(ev.target.value, 10);
+        if (isNaN(n) || n < 1) return; /* 清空／打 0 先不動，離開欄位再處理 */
+        it.qty = Math.min(n, 999);
+        row.querySelector(".sel-sub").textContent = fmt(it.price * it.qty);
+        selTotalEl.textContent = fmt(cartTotal());
+        document.getElementById("cart-total").textContent = fmt(cartTotal());
+        updatePlanHint();
+      });
+      selListEl.addEventListener("focusout", function (ev) {
+        if (!ev.target.hasAttribute || !ev.target.hasAttribute("data-qty-input")) return;
+        var row = ev.target.closest(".sel-row");
+        var name = row.getAttribute("data-name");
+        var it = cart[name];
+        if (!it) return;
+        var raw = ev.target.value.trim();
+        var n = parseInt(raw, 10);
+        if (raw === "" || isNaN(n)) {
+          renderSelected(); /* 空白／無效還原原數量 */
+          return;
+        }
+        if (n < 1) delete cart[name]; /* 改成 0 即移除 */
+        else it.qty = Math.min(n, 999);
+        renderSelected();
+      });
+      dToggleEl.addEventListener("change", function () { setDEnabled(dToggleEl.checked); });
       PLAN_ORDER.forEach(function (plan) {
         document.querySelector('[data-plan-inc="' + plan + '"]').addEventListener("click", function () {
           setPlanQty(plan, getPlanQty(plan) + 1);
@@ -891,7 +947,7 @@
         if (ev.target.closest(".add-btn")) {
           if (cart[name]) cart[name].qty = Math.min(cart[name].qty + 1, 999);
           else cart[name] = { name: name, price: Number(row.getAttribute("data-price")), qty: 1 };
-          if (getPlanQty("D 自選") <= 0) { setPlanQty("D 自選", 1); }
+          if (!dEnabled) { dEnabled = true; dToggleEl.checked = true; }
           renderSelected();
           showToast("已加入：" + name + "（總額度 " + fmt(cartTotal()) + "）");
           return;
@@ -960,7 +1016,7 @@
         check("err-char", charEl, !charEl.value.trim());
         var selPlans = selectedPlans();
         check("err-plan", planQtyInput("A 方案"), selPlans.length === 0);
-        var itemsBad = getPlanQty("D 自選") > 0 && cartItems().length === 0;
+        var itemsBad = dEnabled && cartItems().length === 0;
         setErr("err-items", null, itemsBad);
         if (itemsBad) { ok = false; if (!firstBad) firstBad = document.getElementById("selected-box"); }
         if (!ok) {
@@ -977,7 +1033,7 @@
           "UID：" + uid.value.trim(),
           "伺服器：" + server.value,
           "角色名稱：" + charEl.value.trim(),
-          "申請方案：" + selPlans.map(function (p) { return p.plan + " ×" + p.qty; }).join("、")
+          "申請方案：" + selPlans.map(function (p) { return p.qty ? p.plan + " ×" + p.qty : p.plan; }).join("、")
         ];
         var contentParts = [];
         selPlans.forEach(function (p) {
@@ -990,7 +1046,7 @@
         if (contentParts.length) {
           lines.push("方案內容：" + contentParts.join("、"));
         }
-        if (getPlanQty("D 自選") > 0) {
+        if (dEnabled) {
           lines.push("自選道具：");
           cartItems().forEach(function (it) {
             lines.push(it.name + " ×" + it.qty);
