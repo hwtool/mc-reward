@@ -656,7 +656,7 @@
         { label: "2,501 – 5,000", min: 2501, max: 5000 },
         { label: "5,000 以上", min: 5001, max: Infinity }
       ];
-      var openRange = 0; /* 一次只展開一個額度區間，預設展開第一個 */
+      var openRange = -1; /* 一次只展開一個額度區間，預設全部收起 */
 
       var qEl = document.getElementById("q");
       var clearEl = document.getElementById("clear");
